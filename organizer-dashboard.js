@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 let odUser = null, odOrganizer = null, odMap = null, odMarker = null, odLat = null, odLng = null;
 let odEvents = [];
 
-function odMessage(message, error=false){const notice=$("odNotice");notice.hidden=false;notice.textContent=message;notice.classList.toggle("error",error);}
+function odMessage(message, error=false){const notice=$("odNotice");notice.hidden=false;notice.textContent=message;notice.classList.toggle("error",error);const feedback=$("odFormFeedback");if(feedback){feedback.textContent=message;feedback.classList.toggle("error",error);}}
 function odShowPanel(which){
   $("odListPanel").hidden=which!=="list";$("odFormPanel").hidden=which!=="form";
   $("odListTab").classList.toggle("active",which==="list");$("odFormTab").classList.toggle("active",which==="form");
@@ -52,6 +52,11 @@ function odReadForm(){
   return data;
 }
 async function odSave(status){
+  const draftButton=$("odSaveDraft"),publishButton=$("odPublish");
+  const activeButton=status==="draft"?draftButton:publishButton;
+  const originalLabel=activeButton.textContent;
+  activeButton.disabled=true;activeButton.textContent="Saving…";
+  odMessage("Saving your event. Please wait…");
   try{
     const payload=odReadForm();payload.status=status;
     const id=$("odEventId").value;
@@ -62,6 +67,7 @@ async function odSave(status){
     odMessage(status==="published"?"Your event has been published.":"Your event has been saved as a draft.");
     odResetForm();await odLoadEvents();odShowPanel("list");
   }catch(e){odMessage(e.message||"Could not save this event. Please try again.",true);}
+  finally{activeButton.disabled=false;activeButton.textContent=originalLabel;}
 }
 async function odLoadEvents(){
   $("odEvents").innerHTML='<div class="od-empty">Loading your events…</div>';
