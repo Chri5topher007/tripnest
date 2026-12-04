@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="TripNest trip and event details.">
+  <title>Experience Details — TripNest</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/event-details.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TripNest home"><span class="brand-mark">T</span><span>TripNest</span></a>
+    <div class="top-actions"><button id="detailLangToggle" class="lang-btn" type="button">മലയാളം</button><a class="login-link" href="/">Home</a></div>
+  </header>
+  <main class="detail-main">
+    <a class="detail-back" href="/#explore" data-en="← Back to experiences" data-ml="← യാത്രകളിലേക്കും പരിപാടികളിലേക്കും മടങ്ങുക">← Back to experiences</a>
+    <p id="detailStatus" class="notice" role="status">Loading experience details…</p>
+    <article id="eventDetail" hidden>
+      <div class="detail-hero"><img id="detailPoster" alt=""><div id="detailPosterFallback" class="detail-poster-fallback">✦</div></div>
+      <div class="detail-layout">
+        <section class="detail-copy">
+          <span id="detailCategory" class="detail-category"></span>
+          <h1 id="detailTitle"></h1>
+          <p id="detailLocation" class="detail-location"></p>
+          <h2 data-en="About this experience" data-ml="ഈ യാത്ര / പരിപാടിയെക്കുറിച്ച്">About this experience</h2>
+          <p id="detailDescription" class="detail-description"></p>
+          <div class="detail-organizer"><h2 data-en="Organizer" data-ml="ഓർഗനൈസർ">Organizer</h2><strong id="detailOrganizerName">TripNest Organizer</strong><p id="detailOrganizerDescription"></p></div>
+        </section>
+        <aside class="detail-booking">
+          <p class="detail-price-label" data-en="Ticket price" data-ml="ടിക്കറ്റ് നിരക്ക്">Ticket price</p>
+          <strong id="detailPrice" class="detail-price"></strong>
+          <div class="detail-fact"><span data-en="Start date" data-ml="ആരംഭിക്കുന്ന തീയതി">Start date</span><b id="detailStart"></b></div>
+          <div class="detail-fact"><span data-en="End date" data-ml="അവസാനിക്കുന്ന തീയതി">End date</span><b id="detailEnd"></b></div>
+          <div class="detail-fact"><span data-en="Available seats" data-ml="ലഭ്യമായ സീറ്റുകൾ">Available seats</span><b id="detailCapacity"></b></div>
+          <a id="detailDirections" class="button secondary detail-directions" target="_blank" rel="noopener" hidden data-en="Get directions" data-ml="വഴി കണ്ടെത്തുക">Get directions</a>
+          <button id="detailBookButton" class="button primary detail-book-button" type="button" data-en="Book Now" data-ml="ഇപ്പോൾ ബുക്ക് ചെയ്യൂ">Book Now</button>
+          <p class="detail-book-note" data-en="Online booking will be available soon." data-ml="ഓൺലൈൻ ബുക്കിംഗ് ഉടൻ ലഭ്യമാകും.">Online booking will be available soon.</p>
+        </aside>
+      </div>
+    </article>
+  </main>
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">T</span><span>TripNest</span></a><p>Discover more. Go together. Make memories.</p><small>© 2026 TripNest</small></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/event-details.js"></script>
+</body>
+</html>
