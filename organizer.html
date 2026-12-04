@@ -22,6 +22,17 @@
     <div id="odNotice" class="od-notice" role="status">Checking your account…</div>
     <section id="odApp" hidden>
       <div class="od-tabs"><button class="od-tab active" id="odListTab" type="button">My Events</button><button class="od-tab" id="odFormTab" type="button">Create / Edit</button></div>
+
+      <section class="od-scanner-panel" aria-labelledby="odScannerTitle">
+        <div class="od-list-heading">
+          <div><h2 id="odScannerTitle">Ticket QR Scanner</h2><p>Scan a guest's TripNest ticket at the event entrance.</p></div>
+          <button class="button secondary" id="odScannerStart" type="button">Start camera</button>
+        </div>
+        <div id="odQrReader" hidden></div>
+        <p id="odScannerStatus" class="od-scanner-status" role="status" aria-live="polite">Camera is stopped.</p>
+        <div id="odScanResult" class="od-scan-result" hidden></div>
+        <button class="button secondary" id="odScannerStop" type="button" hidden>Stop camera</button>
+      </section>
       <section id="odListPanel">
         <div class="od-list-heading"><h2>My Events</h2><button class="button secondary" id="odRefresh" type="button">Refresh</button></div>
         <div id="odEvents" class="od-events"></div>
@@ -58,6 +69,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="/organizer-dashboard.js"></script>
 </body>
 </html>
