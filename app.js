@@ -19,27 +19,58 @@ function setLanguage(lang) {
   if (langToggle) langToggle.textContent = lang === "ml" ? "English" : "മലയാളം";
   const modal = document.getElementById("tripnestAuthModal");
   if (modal) updateAuthLanguage();
+  if (publicEvents.length) renderPublicEvents();
 }
 if (langToggle) langToggle.addEventListener("click", () => setLanguage(currentLang === "en" ? "ml" : "en"));
 
+let publicEvents = [];
 const searchButton = document.getElementById("searchButton");
-if (searchButton) searchButton.addEventListener("click", () => {
+function renderPublicEvents() {
   const term = document.getElementById("searchText").value.trim().toLowerCase();
-  const type = document.getElementById("typeSelect").value;
-  let shown = 0;
-  document.querySelectorAll(".experience-card").forEach(card => {
-    const matchesTerm = !term || (card.dataset.search + " " + card.textContent).toLowerCase().includes(term);
-    const matchesType = type === "all" || card.dataset.kind === type;
-    const visible = matchesTerm && matchesType;
-    card.hidden = !visible;
-    if (visible) shown++;
+  const priceFilter = document.getElementById("typeSelect").value;
+  const filtered = publicEvents.filter(ev => {
+    const haystack = [ev.title, ev.description, ev.location, ev.category].join(" ").toLowerCase();
+    const matchesTerm = !term || haystack.includes(term);
+    const price = Number(ev.ticket_price || 0);
+    const matchesPrice = priceFilter === "all" || (priceFilter === "free" && price === 0) || (priceFilter === "paid" && price > 0);
+    return matchesTerm && matchesPrice;
   });
-  document.getElementById("noResults").hidden = shown !== 0;
-});
+  const cards = document.getElementById("sampleCards");
+  cards.innerHTML = filtered.map(ev => {
+    const title = escapePublicText(ev.title || "Untitled experience");
+    const description = escapePublicText(ev.description || "Contact the organizer for more details.");
+    const location = escapePublicText(ev.location || "Location not specified");
+    const category = escapePublicText(ev.category || "Experience");
+    const price = Number(ev.ticket_price || 0);
+    const date = ev.start_date ? new Date(ev.start_date + "T00:00:00").toLocaleDateString(currentLang === "ml" ? "ml-IN" : "en-IN") : "";
+    const poster = ev.poster_url ? '<img class="public-event-poster" src="' + escapePublicText(ev.poster_url) + '" alt="' + title + '" loading="lazy" onerror="this.remove()">' : '<span class="image-emoji">✦</span>';
+    const mapLink = ev.latitude != null && ev.longitude != null ? '<a class="public-map-link" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ev.latitude + "," + ev.longitude) + '" target="_blank" rel="noopener">Directions ↗</a>' : "";
+    return '<article class="experience-card"><div class="card-image public-event-image"><span class="tag">' + category + '</span>' + poster + '</div><div class="card-content"><p class="location">' + location + (date ? ' · ' + escapePublicText(date) : '') + '</p><h3>' + title + '</h3><p>' + description + '</p><div class="card-bottom"><b>' + (price > 0 ? '₹' + price.toLocaleString("en-IN") : (currentLang === "ml" ? "സൗജന്യം" : "Free")) + '</b><span>' + (currentLang === "ml" ? "പ്രസിദ്ധീകരിച്ചത്" : "Published") + '</span></div>' + mapLink + '</div></article>';
+  }).join("");
+  document.getElementById("noResults").hidden = filtered.length !== 0;
+  if (!filtered.length && !publicEvents.length) cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "ഇപ്പോൾ പ്രസിദ്ധീകരിച്ച യാത്രകളോ പരിപാടികളോ ഇല്ല." : "No trips or events have been published yet.") + '</p>';
+}
+function escapePublicText(value) {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function loadPublicEvents() {
+  const cards = document.getElementById("sampleCards");
+  try {
+    const { data, error } = await supabaseClient.from("events").select("id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude").eq("status", "published").order("created_at", { ascending: false });
+    if (error) throw error;
+    publicEvents = data || [];
+    renderPublicEvents();
+  } catch (error) {
+    cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "യാത്രകൾ ലോഡ് ചെയ്യാനായില്ല: " : "Could not load published experiences: ") + escapePublicText(error.message) + '</p>';
+  }
+}
+if (searchButton) searchButton.addEventListener("click", renderPublicEvents);
 const searchText = document.getElementById("searchText");
 if (searchText) searchText.addEventListener("keydown", e => {
-  if (e.key === "Enter") document.getElementById("searchButton").click();
+  if (e.key === "Enter") renderPublicEvents();
 });
+document.getElementById("typeSelect").addEventListener("change", renderPublicEvents);
+loadPublicEvents();
 
 // Authentication interface is created here to keep the original homepage layout intact.
 const authCopy = {
