@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 let odUser = null, odOrganizer = null, odMap = null, odMarker = null, odLat = null, odLng = null;
 let odEvents = [];
 
-function odMessage(message, error=false){$("odNotice").textContent=message;$("odNotice").classList.toggle("error",error);}
+function odMessage(message, error=false){const notice=$("odNotice");notice.hidden=false;notice.textContent=message;notice.classList.toggle("error",error);}
 function odShowPanel(which){
   $("odListPanel").hidden=which!=="list";$("odFormPanel").hidden=which!=="form";
   $("odListTab").classList.toggle("active",which==="list");$("odFormTab").classList.toggle("active",which==="form");
