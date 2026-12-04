@@ -20,10 +20,9 @@
     </nav>
     <div class="top-actions">
       <button id="langToggle" class="lang-btn" type="button" aria-label="Change language">മലയാളം</button>
-      <a class="login-link" href="#signin" data-en="Sign in" data-ml="സൈൻ ഇൻ">Sign in</a>
+      <a class="login-link" id="loginLink" href="#signin" data-en="Sign in" data-ml="സൈൻ ഇൻ">Sign in</a>
     </div>
   </header>
-
   <main>
     <section class="hero">
       <div class="hero-copy">
@@ -41,13 +40,11 @@
         <div class="lake"></div><div class="floating-card"><span>✦</span><div><b data-en="Make memories" data-ml="ഓർമ്മകൾ സൃഷ്ടിക്കൂ">Make memories</b><small data-en="Your next story awaits" data-ml="അടുത്ത അനുഭവം കാത്തിരിക്കുന്നു">Your next story awaits</small></div></div>
       </div>
     </section>
-
     <section class="search-panel" id="explore">
       <div><label for="searchText" data-en="What are you looking for?" data-ml="നിങ്ങൾ എന്താണ് അന്വേഷിക്കുന്നത്?">What are you looking for?</label><input id="searchText" type="search" placeholder="Try Munnar, trekking, music..." data-en-placeholder="Try Munnar, trekking, music..." data-ml-placeholder="മുന്നാർ, ട്രെക്കിംഗ്, സംഗീതം..."></div>
       <div><label for="typeSelect" data-en="Category" data-ml="വിഭാഗം">Category</label><select id="typeSelect"><option value="all" data-en="All trips & events" data-ml="എല്ലാ യാത്രകളും പരിപാടികളും">All trips & events</option><option value="trip" data-en="Trips" data-ml="യാത്രകൾ">Trips</option><option value="event" data-en="Events" data-ml="പരിപാടികൾ">Events</option></select></div>
       <button class="button primary search-button" id="searchButton" type="button" data-en="Search" data-ml="തിരയുക">Search</button>
     </section>
-
     <section class="section">
       <div class="section-heading"><div><span class="eyebrow" data-en="START EXPLORING" data-ml="കണ്ടെത്താൻ തുടങ്ങൂ">START EXPLORING</span><h2 data-en="Experiences worth sharing" data-ml="പങ്കുവെക്കാൻ മനോഹരമായ അനുഭവങ്ങൾ">Experiences worth sharing</h2></div><span class="demo-note" data-en="Preview cards" data-ml="മാതൃകാ കാർഡുകൾ">Preview cards</span></div>
       <div class="cards" id="sampleCards">
@@ -67,15 +64,14 @@
       <p class="notice" data-en="These are demonstration listings only. Live organizer listings and booking will be connected after database setup." data-ml="ഇവ മാതൃകാ ലിസ്റ്റിംഗുകൾ മാത്രമാണ്. ഡാറ്റാബേസ് സജ്ജീകരിച്ച ശേഷം യഥാർത്ഥ ഓർഗനൈസർ ലിസ്റ്റിംഗുകളും ബുക്കിംഗും ബന്ധിപ്പിക്കും.">These are demonstration listings only. Live organizer listings and booking will be connected after database setup.</p>
       <p id="noResults" class="no-results" hidden data-en="No sample listings match your search." data-ml="നിങ്ങളുടെ തിരച്ചിലിന് അനുയോജ്യമായ മാതൃകാ ലിസ്റ്റിംഗുകളില്ല.">No sample listings match your search.</p>
     </section>
-
     <section class="steps-section" id="how">
       <div class="section-heading"><div><span class="eyebrow" data-en="SIMPLE BY DESIGN" data-ml="ലളിതമായ അനുഭവം">SIMPLE BY DESIGN</span><h2 data-en="Your next plan, in a few steps" data-ml="അടുത്ത പ്ലാൻ ഇനി ഏതാനും ഘട്ടങ്ങളിൽ">Your next plan, in a few steps</h2></div></div>
       <div class="steps"><div class="step"><span>01</span><h3 data-en="Discover" data-ml="കണ്ടെത്തൂ">Discover</h3><p data-en="Browse trips and events that match your interests." data-ml="നിങ്ങളുടെ താൽപ്പര്യങ്ങൾക്ക് അനുയോജ്യമായ യാത്രകളും പരിപാടികളും തിരയൂ.">Browse trips and events that match your interests.</p></div><div class="step"><span>02</span><h3 data-en="Book" data-ml="ബുക്ക് ചെയ്യൂ">Book</h3><p data-en="Choose your experience and reserve your place." data-ml="ഇഷ്ടപ്പെട്ട അനുഭവം തിരഞ്ഞെടുത്ത് സീറ്റ് ഉറപ്പാക്കൂ.">Choose your experience and reserve your place.</p></div><div class="step"><span>03</span><h3 data-en="Show your ticket" data-ml="ടിക്കറ്റ് കാണിക്കൂ">Show your ticket</h3><p data-en="Use your QR ticket when you arrive." data-ml="എത്തുമ്പോൾ നിങ്ങളുടെ QR ടിക്കറ്റ് കാണിക്കൂ.">Use your QR ticket when you arrive.</p></div></div>
     </section>
-
-    <section class="organizer-banner" id="organizers"><div><span class="eyebrow" data-en="HOST WITH TRIPNEST" data-ml="TRIPNEST-ൽ സംഘാടകനാകൂ">HOST WITH TRIPNEST</span><h2 data-en="Have a trip or event to share?" data-ml="പങ്കുവെക്കാൻ ഒരു യാത്രയോ പരിപാടിയോ ഉണ്ടോ?">Have a trip or event to share?</h2><p data-en="Create your organizer profile, publish experiences and manage bookings in one place." data-ml="ഓർഗനൈസർ പ്രൊഫൈൽ സൃഷ്ടിച്ച് അനുഭവങ്ങൾ പ്രസിദ്ധീകരിക്കുകയും ബുക്കിംഗുകൾ നിയന്ത്രിക്കുകയും ചെയ്യൂ.">Create your organizer profile, publish experiences and manage bookings in one place.</p></div><a href="#organizer-signup" class="button light" data-en="Get started" data-ml="തുടങ്ങാം">Get started</a></section>
+    <section class="organizer-banner" id="organizers"><div><span class="eyebrow" data-en="HOST WITH TRIPNEST" data-ml="TRIPNEST-ൽ സംഘാടകനാകൂ">HOST WITH TRIPNEST</span><h2 data-en="Have a trip or event to share?" data-ml="പങ്കുവെക്കാൻ ഒരു യാത്രയോ പരിപാടിയോ ഉണ്ടോ?">Have a trip or event to share?</h2><p data-en="Create your organizer profile, publish experiences and manage bookings in one place." data-ml="ഓർഗനൈസർ പ്രൊഫൈൽ സൃഷ്ടിച്ച് അനുഭവങ്ങൾ പ്രസിദ്ധീകരിക്കുകയും ബുക്കിംഗുകൾ നിയന്ത്രിക്കുകയും ചെയ്യൂ.">Create your organizer profile, publish experiences and manage bookings in one place.</p></div><a href="#organizer-signup" id="organizerStart" class="button light" data-en="Get started" data-ml="തുടങ്ങാം">Get started</a></section>
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">T</span><span>TripNest</span></a><p data-en="Discover more. Go together. Make memories." data-ml="കൂടുതൽ കണ്ടെത്തൂ. ഒരുമിച്ച് യാത്ര ചെയ്യൂ. ഓർമ്മകൾ സൃഷ്ടിക്കൂ.">Discover more. Go together. Make memories.</p><small>© 2026 TripNest · <span data-en="Demo version" data-ml="ഡെമോ പതിപ്പ്">Demo version</span></small></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/app.js"></script>
 </body>
 </html>
