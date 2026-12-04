@@ -42,27 +42,14 @@
     </section>
     <section class="search-panel" id="explore">
       <div><label for="searchText" data-en="What are you looking for?" data-ml="നിങ്ങൾ എന്താണ് അന്വേഷിക്കുന്നത്?">What are you looking for?</label><input id="searchText" type="search" placeholder="Try Munnar, trekking, music..." data-en-placeholder="Try Munnar, trekking, music..." data-ml-placeholder="മുന്നാർ, ട്രെക്കിംഗ്, സംഗീതം..."></div>
-      <div><label for="typeSelect" data-en="Category" data-ml="വിഭാഗം">Category</label><select id="typeSelect"><option value="all" data-en="All trips & events" data-ml="എല്ലാ യാത്രകളും പരിപാടികളും">All trips & events</option><option value="trip" data-en="Trips" data-ml="യാത്രകൾ">Trips</option><option value="event" data-en="Events" data-ml="പരിപാടികൾ">Events</option></select></div>
+      <div><label for="typeSelect" data-en="Price" data-ml="ടിക്കറ്റ് നിരക്ക്">Price</label><select id="typeSelect"><option value="all" data-en="All experiences" data-ml="എല്ലാ അനുഭവങ്ങളും">All experiences</option><option value="free" data-en="Free" data-ml="സൗജന്യം">Free</option><option value="paid" data-en="Paid" data-ml="പണമടച്ച്">Paid</option></select></div>
       <button class="button primary search-button" id="searchButton" type="button" data-en="Search" data-ml="തിരയുക">Search</button>
     </section>
     <section class="section">
-      <div class="section-heading"><div><span class="eyebrow" data-en="START EXPLORING" data-ml="കണ്ടെത്താൻ തുടങ്ങൂ">START EXPLORING</span><h2 data-en="Experiences worth sharing" data-ml="പങ്കുവെക്കാൻ മനോഹരമായ അനുഭവങ്ങൾ">Experiences worth sharing</h2></div><span class="demo-note" data-en="Preview cards" data-ml="മാതൃകാ കാർഡുകൾ">Preview cards</span></div>
-      <div class="cards" id="sampleCards">
-        <article class="experience-card" data-kind="trip" data-search="munnar hill station weekend nature">
-          <div class="card-image munnar"><span class="tag" data-en="TRIP" data-ml="യാത്ര">TRIP</span><span class="image-emoji">⛰️</span></div>
-          <div class="card-content"><p class="location">KERALA · MUNNAR</p><h3 data-en="Munnar weekend escape" data-ml="മുന്നാർ വാരാന്ത്യ യാത്ര">Munnar weekend escape</h3><p data-en="A refreshing mountain getaway with your group." data-ml="സുഹൃത്തുക്കൾക്കൊപ്പം മലനിരകളിലേക്കൊരു മനോഹര യാത്ര.">A refreshing mountain getaway with your group.</p><div class="card-bottom"><b data-en="From ₹1,499" data-ml="₹1,499 മുതൽ">From ₹1,499</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
-        </article>
-        <article class="experience-card" data-kind="event" data-search="kochi music live concert art">
-          <div class="card-image music"><span class="tag" data-en="EVENT" data-ml="പരിപാടി">EVENT</span><span class="image-emoji">🎶</span></div>
-          <div class="card-content"><p class="location">KERALA · KOCHI</p><h3 data-en="Live music evening" data-ml="ലൈവ് മ്യൂസിക് സായാഹ്നം">Live music evening</h3><p data-en="An evening of local music, food and good company." data-ml="പ്രാദേശിക സംഗീതവും ഭക്ഷണവും സൗഹൃദവും നിറഞ്ഞ സായാഹ്നം.">An evening of local music, food and good company.</p><div class="card-bottom"><b data-en="From ₹399" data-ml="₹399 മുതൽ">From ₹399</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
-        </article>
-        <article class="experience-card" data-kind="trip" data-search="wayanad camping forest adventure">
-          <div class="card-image camp"><span class="tag" data-en="TRIP" data-ml="യാത്ര">TRIP</span><span class="image-emoji">🏕️</span></div>
-          <div class="card-content"><p class="location">KERALA · WAYANAD</p><h3 data-en="Wayanad camping night" data-ml="വയനാട് ക്യാമ്പിംഗ് രാത്രി">Wayanad camping night</h3><p data-en="A campfire, starry skies and a little adventure." data-ml="ക്യാമ്പ് ഫയർ, നക്ഷത്രങ്ങൾ, ചെറിയൊരു സാഹസികത.">A campfire, starry skies and a little adventure.</p><div class="card-bottom"><b data-en="From ₹999" data-ml="₹999 മുതൽ">From ₹999</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
-        </article>
-      </div>
-      <p class="notice" data-en="These are demonstration listings only. Live organizer listings and booking will be connected after database setup." data-ml="ഇവ മാതൃകാ ലിസ്റ്റിംഗുകൾ മാത്രമാണ്. ഡാറ്റാബേസ് സജ്ജീകരിച്ച ശേഷം യഥാർത്ഥ ഓർഗനൈസർ ലിസ്റ്റിംഗുകളും ബുക്കിംഗും ബന്ധിപ്പിക്കും.">These are demonstration listings only. Live organizer listings and booking will be connected after database setup.</p>
-      <p id="noResults" class="no-results" hidden data-en="No sample listings match your search." data-ml="നിങ്ങളുടെ തിരച്ചിലിന് അനുയോജ്യമായ മാതൃകാ ലിസ്റ്റിംഗുകളില്ല.">No sample listings match your search.</p>
+      <div class="section-heading"><div><span class="eyebrow" data-en="START EXPLORING" data-ml="കണ്ടെത്താൻ തുടങ്ങൂ">START EXPLORING</span><h2 data-en="Experiences worth sharing" data-ml="പങ്കുവെക്കാൻ മനോഹരമായ അനുഭവങ്ങൾ">Experiences worth sharing</h2></div></div>
+      <div class="cards" id="sampleCards"><p class="notice" id="eventsLoading" data-en="Loading published trips and events…" data-ml="പ്രസിദ്ധീകരിച്ച യാത്രകളും പരിപാടികളും ലോഡ് ചെയ്യുന്നു…">Loading published trips and events…</p></div>
+      <p class="notice" id="eventsNotice" data-en="Only events published by organizers are shown here." data-ml="ഓർഗനൈസർമാർ പ്രസിദ്ധീകരിച്ച പരിപാടികൾ മാത്രമാണ് ഇവിടെ കാണിക്കുന്നത്.">Only events published by organizers are shown here.</p>
+      <p id="noResults" class="no-results" hidden data-en="No published experiences match your search." data-ml="നിങ്ങളുടെ തിരച്ചിലിന് അനുയോജ്യമായ പ്രസിദ്ധീകരിച്ച അനുഭവങ്ങളില്ല.">No published experiences match your search.</p>
     </section>
     <section class="steps-section" id="how">
       <div class="section-heading"><div><span class="eyebrow" data-en="SIMPLE BY DESIGN" data-ml="ലളിതമായ അനുഭവം">SIMPLE BY DESIGN</span><h2 data-en="Your next plan, in a few steps" data-ml="അടുത്ത പ്ലാൻ ഇനി ഏതാനും ഘട്ടങ്ങളിൽ">Your next plan, in a few steps</h2></div></div>
