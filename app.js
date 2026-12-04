@@ -265,9 +265,14 @@ async function handleAuthSubmit(event) {
       if (error) throw error;
       if (data.user) {
         await ensureOrganizerProfile(data.user);
+        const { data: organizerProfile, error: organizerLookupError } = await supabaseClient
+          .from("organizers").select("id").eq("user_id", data.user.id).maybeSingle();
+        if (organizerLookupError) throw organizerLookupError;
         showAuthMessage(t("signedIn"));
         await refreshAuthButton(data.user);
-        if (new URLSearchParams(window.location.search).get("next") === "organizer") {
+        // Organizer accounts should always land on their dashboard after signing in,
+        // even when they opened the sign-in form from the homepage.
+        if (organizerProfile || new URLSearchParams(window.location.search).get("next") === "organizer") {
           window.location.replace("/organizer.html");
           return;
         }
