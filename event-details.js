@@ -34,5 +34,74 @@ async function loadEventDetail(){
   }catch(error){detailEl("detailStatus").textContent=detailText.en.error+error.message;detailEl("detailStatus").classList.add("error");}
 }
 detailEl("detailLangToggle").addEventListener("click",()=>setDetailLanguage(detailLang==="en"?"ml":"en"));
-detailEl("detailBookButton").addEventListener("click",()=>alert(detailText[detailLang].booking));
+detailEl("detailBookButton").addEventListener("click", async () => {
+  const { data: { user }, error } = await detailDb.auth.getUser();
+  const message = detailEl("bookingMessage");
+  message.textContent = "";
+  detailEl("bookingLoginLink").hidden = true;
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+  if (!user) {
+    message.textContent = detailLang === "ml"
+      ? "ബുക്ക് ചെയ്യാൻ ആദ്യം സൈൻ ഇൻ ചെയ്യണം."
+      : "Please sign in before booking.";
+    detailEl("bookingLoginLink").hidden = false;
+    return;
+  }
+  if (window.currentDetailEvent && Number(window.currentDetailEvent.ticket_price || 0) > 0) {
+    message.textContent = detailLang === "ml"
+      ? "പണമടച്ചുള്ള ബുക്കിംഗ് ഉടൻ ലഭ്യമാകും."
+      : "Paid booking will be available after payment setup.";
+    return;
+  }
+  detailEl("freeBookingForm").hidden = false;
+  detailEl("attendeeNames").focus();
+});
+
+detailEl("freeBookingForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = detailEl("confirmFreeBooking");
+  const message = detailEl("bookingMessage");
+  const names = detailEl("attendeeNames").value
+    .split(/\\r?\\n/)
+    .map(name => name.trim())
+    .filter(Boolean);
+  if (!names.length) {
+    message.textContent = detailLang === "ml" ? "യാത്രക്കാരുടെ പേര് നൽകുക." : "Please enter at least one attendee name.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = detailLang === "ml" ? "ബുക്കിംഗ് ചെയ്യുന്നു..." : "Booking...";
+  message.textContent = "";
+  try {
+    const { data, error } = await detailDb.rpc("create_free_booking", {
+      p_event_id: new URLSearchParams(location.search).get("id"),
+      p_attendee_names: names
+    });
+    if (error) throw error;
+    detailEl("freeBookingForm").hidden = true;
+    detailEl("detailBookButton").disabled = true;
+    message.textContent = (detailLang === "ml" ? "ബുക്കിംഗ് വിജയിച്ചു! റഫറൻസ്: " : "Booking successful! Reference: ") + data.booking_reference;
+    const ticketList = document.createElement("ul");
+    ticketList.className = "booking-ticket-list";
+    (data.tickets || []).forEach(ticket => {
+      const item = document.createElement("li");
+      const attendee = document.createElement("strong");
+      attendee.textContent = ticket.attendee_name;
+      const token = document.createElement("code");
+      token.textContent = ticket.qr_token;
+      item.append(attendee, token);
+      ticketList.appendChild(item);
+    });
+    message.appendChild(ticketList);
+  } catch (error) {
+    message.textContent = error.message || (detailLang === "ml" ? "ബുക്കിംഗ് പരാജയപ്പെട്ടു." : "Booking failed.");
+    message.classList.add("error");
+  } finally {
+    button.disabled = false;
+    button.textContent = detailLang === "ml" ? "സൗജന്യ ബുക്കിംഗ് ഉറപ്പാക്കുക" : "Confirm free booking";
+  }
+});
 loadEventDetail();
