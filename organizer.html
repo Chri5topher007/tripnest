@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>Organizer Dashboard — TripNest</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/organizer-dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">T</span><span>TripNest</span></a>
+    <div class="top-actions"><a class="login-link" href="/">Back to website</a></div>
+  </header>
+  <main class="od-wrap">
+    <section class="od-heading">
+      <div><span class="eyebrow">TRIPNEST ORGANIZER</span><h1>Organizer Dashboard</h1><p id="odWelcome">Manage your trips and events.</p></div>
+      <button class="button primary" id="odNewButton" type="button">+ Create trip / event</button>
+    </section>
+    <div id="odNotice" class="od-notice" role="status">Checking your account…</div>
+    <section id="odApp" hidden>
+      <div class="od-tabs"><button class="od-tab active" id="odListTab" type="button">My Events</button><button class="od-tab" id="odFormTab" type="button">Create / Edit</button></div>
+      <section id="odListPanel">
+        <div class="od-list-heading"><h2>My Events</h2><button class="button secondary" id="odRefresh" type="button">Refresh</button></div>
+        <div id="odEvents" class="od-events"></div>
+      </section>
+      <section id="odFormPanel" hidden>
+        <h2 id="odFormTitle">Create a new trip or event</h2>
+        <form id="odEventForm">
+          <input id="odEventId" type="hidden">
+          <div class="od-grid">
+            <label>Type<select id="odKind" required><option value="trip">Trip</option><option value="event">Event</option></select></label>
+            <label>Title<input id="odTitle" maxlength="150" required placeholder="e.g. Munnar weekend trip"></label>
+            <label class="od-wide">Description<textarea id="odDescription" rows="4" placeholder="Tell people what to expect"></textarea></label>
+            <label>Category<input id="odCategory" placeholder="Adventure, music, tour…"></label>
+            <label>Location name<input id="odLocation" required placeholder="Search a place below or enter a name"></label>
+            <label>Start date<input id="odStart" type="date" required></label>
+            <label>End date<input id="odEnd" type="date"></label>
+            <label>Ticket price (₹)<input id="odPrice" type="number" min="0" step="0.01" value="0" required></label>
+            <label>Available seats<input id="odCapacity" type="number" min="1" step="1" placeholder="Leave blank if unlimited"></label>
+            <label class="od-wide">Poster image URL (optional)<input id="odPoster" type="url" placeholder="https://…"></label>
+          </div>
+          <div class="od-map-block">
+            <h3>Choose location on map</h3>
+            <p>Search for a place, then click the map to adjust the pin. The coordinates will be saved with your event.</p>
+            <div class="od-map-search"><input id="odPlaceSearch" type="search" placeholder="Search place or address"><button class="button secondary" id="odPlaceSearchButton" type="button">Search place</button></div>
+            <div id="odMap" aria-label="Map to select event location"></div>
+            <div class="od-coordinates"><span>Latitude: <b id="odLatText">Not selected</b></span><span>Longitude: <b id="odLngText">Not selected</b></span></div>
+          </div>
+          <div class="od-form-actions"><button class="button secondary" id="odCancelEdit" type="button">Cancel</button><button class="button secondary" id="odSaveDraft" type="button">Save as draft</button><button class="button primary" id="odPublish" type="submit">Publish event</button></div>
+          <p class="od-small">Your event can be published immediately. Visitors can report a listing if they notice a problem.</p>
+        </form>
+      </section>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/organizer-dashboard.js"></script>
+</body>
+</html>
