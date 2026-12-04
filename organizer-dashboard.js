@@ -48,7 +48,7 @@ function odReadForm(){
   if(!title||!location||!$("odStart").value)throw new Error("Please enter the title, location and start date.");
   if(Number($("odPrice").value)<0)throw new Error("Ticket price cannot be negative.");
   if($("odEnd").value&&$("odEnd").value<$("odStart").value)throw new Error("End date cannot be earlier than start date.");
-  const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:$("odStart").value,end_date:$("odEnd").value||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,poster_url:$("odPoster").value.trim()||null,latitude:odLat,longitude:odLng};
+  const data={title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:$("odStart").value,end_date:$("odEnd").value||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,poster_url:$("odPoster").value.trim()||null,latitude:odLat,longitude:odLng};
   return data;
 }
 async function odSave(status){
@@ -84,7 +84,7 @@ async function odLoadEvents(){
 function odEscape(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function odEdit(id){
   const ev=odEvents.find(x=>x.id===id);if(!ev)return;
-  $("odEventId").value=ev.id;$("odKind").value=ev.kind||"trip";$("odTitle").value=ev.title||"";
+  $("odEventId").value=ev.id;$("odTitle").value=ev.title||"";
   $("odDescription").value=ev.description||"";$("odCategory").value=ev.category||"";$("odLocation").value=ev.location||"";
   $("odStart").value=ev.start_date||"";$("odEnd").value=ev.end_date||"";$("odPrice").value=ev.ticket_price??0;
   $("odCapacity").value=ev.capacity??"";$("odPoster").value=ev.poster_url||"";
