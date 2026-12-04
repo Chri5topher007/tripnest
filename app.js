@@ -267,6 +267,10 @@ async function handleAuthSubmit(event) {
         await ensureOrganizerProfile(data.user);
         showAuthMessage(t("signedIn"));
         await refreshAuthButton(data.user);
+        if (new URLSearchParams(window.location.search).get("next") === "organizer") {
+          window.location.replace("/organizer.html");
+          return;
+        }
         window.setTimeout(closeAuth, 900);
       }
     }
