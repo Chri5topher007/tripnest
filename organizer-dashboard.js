@@ -102,6 +102,75 @@ async function odDelete(id){
   const {error}=await odSupabase.from("events").delete().eq("id",id).eq("organizer_id",odOrganizer.id);
   if(error)odMessage(error.message,true);else{odMessage("Event deleted.");await odLoadEvents();}
 }
+
+let odQrScanner = null, odScannerRunning = false, odLastScanned = "";
+async function odStopScanner(){
+  if(odQrScanner && odScannerRunning){
+    try{await odQrScanner.stop();}catch(e){console.warn("QR scanner stop:",e);}
+    odScannerRunning=false;
+  }
+  $("odQrReader").hidden=true;
+  $("odScannerStop").hidden=true;
+  $("odScannerStart").disabled=false;
+  $("odScannerStart").textContent="Start camera";
+}
+async function odHandleQrScan(decodedText){
+  if(!decodedText || decodedText===odLastScanned)return;
+  odLastScanned=decodedText;
+  await odStopScanner();
+  $("odScannerStatus").textContent="QR detected. Checking ticket…";
+  $("odScanResult").hidden=false;
+  $("odScanResult").textContent="Verifying ticket securely…";
+  const token=String(decodedText).trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)){
+    $("odScanResult").textContent="Invalid TripNest ticket QR code.";
+    $("odScannerStatus").textContent="Ticket not accepted.";
+    odLastScanned="";
+    return;
+  }
+  const {data,error}=await odSupabase.rpc("check_in_ticket",{p_qr_token:token});
+  if(error){
+    $("odScanResult").textContent=error.message||"Could not verify this ticket.";
+    $("odScannerStatus").textContent="Ticket not accepted.";
+    odLastScanned="";
+    return;
+  }
+  if(data.status==="checked_in"){
+    $("odScanResult").innerHTML='<strong class="od-scan-success">Check-in successful</strong><p>Attendee: '+odEscape(data.attendee_name)+'</p><p>Event: '+odEscape(data.event_title)+'</p>';
+    $("odScannerStatus").textContent="Ticket accepted. This ticket is now checked in.";
+  }else if(data.status==="already_checked_in"){
+    $("odScanResult").innerHTML='<strong class="od-scan-warning">Already checked in</strong><p>Attendee: '+odEscape(data.attendee_name)+'</p><p>Event: '+odEscape(data.event_title)+'</p>';
+    $("odScannerStatus").textContent="This ticket was used earlier.";
+  }else{
+    $("odScanResult").textContent="Ticket could not be accepted.";
+    $("odScannerStatus").textContent="Ticket not accepted.";
+  }
+  odLastScanned="";
+}
+async function odStartScanner(){
+  if(!window.Html5Qrcode){$("odScannerStatus").textContent="Scanner library did not load. Refresh the page and try again.";return;}
+  $("odScannerStart").disabled=true;
+  $("odScannerStatus").textContent="Requesting camera permission…";
+  $("odScanResult").hidden=true;
+  $("odQrReader").hidden=false;
+  try{
+    if(!odQrScanner)odQrScanner=new Html5Qrcode("odQrReader");
+    await odQrScanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:230,height:230},aspectRatio:1.0},
+      odHandleQrScan,
+      ()=>{}
+    );
+    odScannerRunning=true;
+    $("odScannerStop").hidden=false;
+    $("odScannerStatus").textContent="Camera is active. Point it at a guest's ticket QR code.";
+  }catch(e){
+    $("odQrReader").hidden=true;
+    $("odScannerStart").disabled=false;
+    $("odScannerStatus").textContent="Could not start camera. Allow camera access in your browser and try again. "+(e.message||"");
+  }
+}
+
 async function odStart(){
   const {data:{session},error}=await odSupabase.auth.getSession();
   if(error)throw error;
@@ -117,6 +186,8 @@ $("odNewButton").addEventListener("click",()=>{odResetForm();odShowPanel("form")
 $("odListTab").addEventListener("click",()=>odShowPanel("list"));
 $("odFormTab").addEventListener("click",()=>{odShowPanel("form");odInitMap();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
 $("odRefresh").addEventListener("click",odLoadEvents);
+$("odScannerStart").addEventListener("click",odStartScanner);
+$("odScannerStop").addEventListener("click",odStopScanner);
 $("odPlaceSearchButton").addEventListener("click",odSearchPlace);
 $("odPlaceSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();odSearchPlace();}});
 $("odSaveDraft").addEventListener("click",()=>odSave("draft"));
