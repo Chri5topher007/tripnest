@@ -1,0 +1,26 @@
+const MY_BOOKINGS_SUPABASE_URL="https://cedjtawsmihozjkllurj.supabase.co";
+const MY_BOOKINGS_SUPABASE_KEY="sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
+const myBookingsDb=window.supabase.createClient(MY_BOOKINGS_SUPABASE_URL,MY_BOOKINGS_SUPABASE_KEY);
+let bookingsLang="en";
+const bookingText={en:{loading:"Loading your bookings…",signedOut:"You are not signed in.",empty:"You have no bookings yet. Explore trips and events to make your first booking.",error:"Could not load bookings: ",reference:"Booking reference",status:"Status",attendees:"Attendees",total:"Total paid",tickets:"Tickets",token:"Ticket code",checked:"Checked in",notChecked:"Not checked in",free:"Free"},ml:{loading:"നിങ്ങളുടെ ബുക്കിംഗുകൾ ലോഡ് ചെയ്യുന്നു…",signedOut:"നിങ്ങൾ സൈൻ ഇൻ ചെയ്തിട്ടില്ല.",empty:"ഇതുവരെ ബുക്കിംഗുകളില്ല. യാത്രകളും പരിപാടികളും കണ്ടുപിടിച്ച് ആദ്യ ബുക്കിംഗ് നടത്തൂ.",error:"ബുക്കിംഗുകൾ ലോഡ് ചെയ്യാനായില്ല: ",reference:"ബുക്കിംഗ് റഫറൻസ്",status:"നില",attendees:"യാത്രക്കാർ",total:"ആകെ തുക",tickets:"ടിക്കറ്റുകൾ",token:"ടിക്കറ്റ് കോഡ്",checked:"ചെക്ക്-ഇൻ ചെയ്തു",notChecked:"ചെക്ക്-ഇൻ ചെയ്തിട്ടില്ല",free:"സൗജന്യം"}};
+const byId=id=>document.getElementById(id);
+function addText(parent,tag,className,value){const el=document.createElement(tag);if(className)el.className=className;el.textContent=value??"";parent.appendChild(el);return el;}
+function setBookingsLanguage(lang){bookingsLang=lang;document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ml]").forEach(el=>el.textContent=lang==="ml"?el.dataset.ml:el.dataset.en);byId("bookingsLangToggle").textContent=lang==="ml"?"English":"മലയാളം";loadMyBookings();}
+byId("bookingsLangToggle").addEventListener("click",()=>setBookingsLanguage(bookingsLang==="en"?"ml":"en"));
+byId("refreshBookings").addEventListener("click",loadMyBookings);
+async function loadMyBookings(){
+ const status=byId("bookingsStatus"),list=byId("bookingsList"),hint=byId("signInHint"),button=byId("refreshBookings");status.hidden=false;status.textContent=bookingText[bookingsLang].loading;list.replaceChildren();hint.hidden=true;button.disabled=true;
+ try{
+  const {data:{user},error:authError}=await myBookingsDb.auth.getUser();if(authError)throw authError;
+  if(!user){status.textContent=bookingText[bookingsLang].signedOut;hint.hidden=false;return;}
+  const {data,error}=await myBookingsDb.from("bookings").select("id,booking_reference,attendee_count,total_amount,booking_status,created_at,event:events(title,start_date,location),tickets(id,attendee_name,qr_token,checked_in_at)").order("created_at",{ascending:false});
+  if(error)throw error;if(!data||!data.length){status.textContent=bookingText[bookingsLang].empty;return;}status.hidden=true;
+  data.forEach(booking=>{
+   const card=document.createElement("article");card.className="my-booking-card";const heading=document.createElement("div");heading.className="my-booking-card-heading";const event=booking.event||{};addText(heading,"h2","",event.title||"TripNest experience");const state=addText(heading,"span","booking-status",booking.booking_status||"");if(booking.booking_status==="confirmed")state.classList.add("confirmed");card.appendChild(heading);
+   const meta=document.createElement("div");meta.className="booking-meta";const date=event.start_date?new Date(event.start_date+"T00:00:00").toLocaleDateString(bookingsLang==="ml"?"ml-IN":"en-IN"):"—";
+   [[bookingText[bookingsLang].reference,booking.booking_reference],[bookingText[bookingsLang].status,booking.booking_status],[bookingText[bookingsLang].attendees,String(booking.attendee_count??0)],[bookingText[bookingsLang].total,Number(booking.total_amount||0)===0?bookingText[bookingsLang].free:"₹"+Number(booking.total_amount).toLocaleString("en-IN")],["Date",date],["Location",event.location||"—"]].forEach(([label,value])=>{const item=document.createElement("div");addText(item,"small","",label);addText(item,"strong","",value);meta.appendChild(item);});card.appendChild(meta);addText(card,"h3","tickets-heading",bookingText[bookingsLang].tickets);
+   const tickets=document.createElement("div");tickets.className="my-ticket-list";(booking.tickets||[]).forEach(ticket=>{const row=document.createElement("div");row.className="my-ticket";const info=document.createElement("div");addText(info,"strong","",ticket.attendee_name||"Attendee");addText(info,"small","",bookingText[bookingsLang].token);const code=addText(info,"code","ticket-token",ticket.qr_token||"");const copy=document.createElement("button");copy.type="button";copy.className="copy-ticket-token";copy.textContent=bookingsLang==="ml"?"കോപ്പി":"Copy";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ticket.qr_token);copy.textContent=bookingsLang==="ml"?"കോപ്പി ചെയ്തു":"Copied";}catch{copy.textContent=code.textContent;}});info.appendChild(copy);row.appendChild(info);addText(row,"span","ticket-checkin",ticket.checked_in_at?bookingText[bookingsLang].checked:bookingText[bookingsLang].notChecked);tickets.appendChild(row);});card.appendChild(tickets);list.appendChild(card);
+  });
+ }catch(error){status.hidden=false;status.textContent=bookingText[bookingsLang].error+(error.message||"Unknown error");}finally{button.disabled=false;}
+}
+loadMyBookings();
