@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <meta name="description" content="Discover trips and events, and book your next experience with TripNest.">
+  <title>TripNest — Trips & Events</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="TripNest home"><span class="brand-mark">T</span><span>TripNest</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#explore" data-en="Explore" data-ml="പര്യവേക്ഷിക്കുക">Explore</a>
+      <a href="#how" data-en="How it works" data-ml="എങ്ങനെ പ്രവർത്തിക്കുന്നു">How it works</a>
+      <a href="#organizers" data-en="For organizers" data-ml="ഓർഗനൈസർമാർക്ക്">For organizers</a>
+    </nav>
+    <div class="top-actions">
+      <button id="langToggle" class="lang-btn" type="button" aria-label="Change language">മലയാളം</button>
+      <a class="login-link" href="#signin" data-en="Sign in" data-ml="സൈൻ ഇൻ">Sign in</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" data-en="YOUR NEXT EXPERIENCE STARTS HERE" data-ml="നിങ്ങളുടെ അടുത്ത അനുഭവം ഇവിടെ തുടങ്ങുന്നു">YOUR NEXT EXPERIENCE STARTS HERE</span>
+        <h1 data-en="Find your people. Discover your next adventure." data-ml="നിങ്ങളുടെ കൂട്ടുകാരെ കണ്ടെത്തൂ. അടുത്ത യാത്രയും പരിപാടിയും ആസ്വദിക്കൂ.">Find your people. Discover your next adventure.</h1>
+        <p data-en="Explore trips, local experiences and events shared by trusted organizers and community hosts." data-ml="വിശ്വസനീയരായ ഓർഗനൈസർമാരും കമ്മ്യൂണിറ്റി സംഘാടകരും പങ്കിടുന്ന യാത്രകളും പ്രാദേശിക അനുഭവങ്ങളും പരിപാടികളും കണ്ടെത്തൂ.">Explore trips, local experiences and events shared by trusted organizers and community hosts.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#explore" data-en="Explore trips & events" data-ml="യാത്രകളും പരിപാടികളും കാണുക">Explore trips & events</a>
+          <a class="button secondary" href="#organizers" data-en="Become an organizer" data-ml="ഓർഗനൈസർ ആകൂ">Become an organizer</a>
+        </div>
+        <div class="trust-line"><span class="trust-dot"></span><span data-en="One place for trips, events and community experiences" data-ml="യാത്രകൾക്കും പരിപാടികൾക്കും കമ്മ്യൂണിറ്റി അനുഭവങ്ങൾക്കും ഒരിടം">One place for trips, events and community experiences</span></div>
+      </div>
+      <div class="hero-art" aria-label="Travel illustration">
+        <div class="sun"></div><div class="mountain mountain-back"></div><div class="mountain mountain-front"></div>
+        <div class="lake"></div><div class="floating-card"><span>✦</span><div><b data-en="Make memories" data-ml="ഓർമ്മകൾ സൃഷ്ടിക്കൂ">Make memories</b><small data-en="Your next story awaits" data-ml="അടുത്ത അനുഭവം കാത്തിരിക്കുന്നു">Your next story awaits</small></div></div>
+      </div>
+    </section>
+
+    <section class="search-panel" id="explore">
+      <div><label for="searchText" data-en="What are you looking for?" data-ml="നിങ്ങൾ എന്താണ് അന്വേഷിക്കുന്നത്?">What are you looking for?</label><input id="searchText" type="search" placeholder="Try Munnar, trekking, music..." data-en-placeholder="Try Munnar, trekking, music..." data-ml-placeholder="മുന്നാർ, ട്രെക്കിംഗ്, സംഗീതം..."></div>
+      <div><label for="typeSelect" data-en="Category" data-ml="വിഭാഗം">Category</label><select id="typeSelect"><option value="all" data-en="All trips & events" data-ml="എല്ലാ യാത്രകളും പരിപാടികളും">All trips & events</option><option value="trip" data-en="Trips" data-ml="യാത്രകൾ">Trips</option><option value="event" data-en="Events" data-ml="പരിപാടികൾ">Events</option></select></div>
+      <button class="button primary search-button" id="searchButton" type="button" data-en="Search" data-ml="തിരയുക">Search</button>
+    </section>
+
+    <section class="section">
+      <div class="section-heading"><div><span class="eyebrow" data-en="START EXPLORING" data-ml="കണ്ടെത്താൻ തുടങ്ങൂ">START EXPLORING</span><h2 data-en="Experiences worth sharing" data-ml="പങ്കുവെക്കാൻ മനോഹരമായ അനുഭവങ്ങൾ">Experiences worth sharing</h2></div><span class="demo-note" data-en="Preview cards" data-ml="മാതൃകാ കാർഡുകൾ">Preview cards</span></div>
+      <div class="cards" id="sampleCards">
+        <article class="experience-card" data-kind="trip" data-search="munnar hill station weekend nature">
+          <div class="card-image munnar"><span class="tag" data-en="TRIP" data-ml="യാത്ര">TRIP</span><span class="image-emoji">⛰️</span></div>
+          <div class="card-content"><p class="location">KERALA · MUNNAR</p><h3 data-en="Munnar weekend escape" data-ml="മുന്നാർ വാരാന്ത്യ യാത്ര">Munnar weekend escape</h3><p data-en="A refreshing mountain getaway with your group." data-ml="സുഹൃത്തുക്കൾക്കൊപ്പം മലനിരകളിലേക്കൊരു മനോഹര യാത്ര.">A refreshing mountain getaway with your group.</p><div class="card-bottom"><b data-en="From ₹1,499" data-ml="₹1,499 മുതൽ">From ₹1,499</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
+        </article>
+        <article class="experience-card" data-kind="event" data-search="kochi music live concert art">
+          <div class="card-image music"><span class="tag" data-en="EVENT" data-ml="പരിപാടി">EVENT</span><span class="image-emoji">🎶</span></div>
+          <div class="card-content"><p class="location">KERALA · KOCHI</p><h3 data-en="Live music evening" data-ml="ലൈവ് മ്യൂസിക് സായാഹ്നം">Live music evening</h3><p data-en="An evening of local music, food and good company." data-ml="പ്രാദേശിക സംഗീതവും ഭക്ഷണവും സൗഹൃദവും നിറഞ്ഞ സായാഹ്നം.">An evening of local music, food and good company.</p><div class="card-bottom"><b data-en="From ₹399" data-ml="₹399 മുതൽ">From ₹399</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
+        </article>
+        <article class="experience-card" data-kind="trip" data-search="wayanad camping forest adventure">
+          <div class="card-image camp"><span class="tag" data-en="TRIP" data-ml="യാത്ര">TRIP</span><span class="image-emoji">🏕️</span></div>
+          <div class="card-content"><p class="location">KERALA · WAYANAD</p><h3 data-en="Wayanad camping night" data-ml="വയനാട് ക്യാമ്പിംഗ് രാത്രി">Wayanad camping night</h3><p data-en="A campfire, starry skies and a little adventure." data-ml="ക്യാമ്പ് ഫയർ, നക്ഷത്രങ്ങൾ, ചെറിയൊരു സാഹസികത.">A campfire, starry skies and a little adventure.</p><div class="card-bottom"><b data-en="From ₹999" data-ml="₹999 മുതൽ">From ₹999</b><span data-en="Sample listing" data-ml="മാതൃകാ ലിസ്റ്റിംഗ്">Sample listing</span></div></div>
+        </article>
+      </div>
+      <p class="notice" data-en="These are demonstration listings only. Live organizer listings and booking will be connected after database setup." data-ml="ഇവ മാതൃകാ ലിസ്റ്റിംഗുകൾ മാത്രമാണ്. ഡാറ്റാബേസ് സജ്ജീകരിച്ച ശേഷം യഥാർത്ഥ ഓർഗനൈസർ ലിസ്റ്റിംഗുകളും ബുക്കിംഗും ബന്ധിപ്പിക്കും.">These are demonstration listings only. Live organizer listings and booking will be connected after database setup.</p>
+      <p id="noResults" class="no-results" hidden data-en="No sample listings match your search." data-ml="നിങ്ങളുടെ തിരച്ചിലിന് അനുയോജ്യമായ മാതൃകാ ലിസ്റ്റിംഗുകളില്ല.">No sample listings match your search.</p>
+    </section>
+
+    <section class="steps-section" id="how">
+      <div class="section-heading"><div><span class="eyebrow" data-en="SIMPLE BY DESIGN" data-ml="ലളിതമായ അനുഭവം">SIMPLE BY DESIGN</span><h2 data-en="Your next plan, in a few steps" data-ml="അടുത്ത പ്ലാൻ ഇനി ഏതാനും ഘട്ടങ്ങളിൽ">Your next plan, in a few steps</h2></div></div>
+      <div class="steps"><div class="step"><span>01</span><h3 data-en="Discover" data-ml="കണ്ടെത്തൂ">Discover</h3><p data-en="Browse trips and events that match your interests." data-ml="നിങ്ങളുടെ താൽപ്പര്യങ്ങൾക്ക് അനുയോജ്യമായ യാത്രകളും പരിപാടികളും തിരയൂ.">Browse trips and events that match your interests.</p></div><div class="step"><span>02</span><h3 data-en="Book" data-ml="ബുക്ക് ചെയ്യൂ">Book</h3><p data-en="Choose your experience and reserve your place." data-ml="ഇഷ്ടപ്പെട്ട അനുഭവം തിരഞ്ഞെടുത്ത് സീറ്റ് ഉറപ്പാക്കൂ.">Choose your experience and reserve your place.</p></div><div class="step"><span>03</span><h3 data-en="Show your ticket" data-ml="ടിക്കറ്റ് കാണിക്കൂ">Show your ticket</h3><p data-en="Use your QR ticket when you arrive." data-ml="എത്തുമ്പോൾ നിങ്ങളുടെ QR ടിക്കറ്റ് കാണിക്കൂ.">Use your QR ticket when you arrive.</p></div></div>
+    </section>
+
+    <section class="organizer-banner" id="organizers"><div><span class="eyebrow" data-en="HOST WITH TRIPNEST" data-ml="TRIPNEST-ൽ സംഘാടകനാകൂ">HOST WITH TRIPNEST</span><h2 data-en="Have a trip or event to share?" data-ml="പങ്കുവെക്കാൻ ഒരു യാത്രയോ പരിപാടിയോ ഉണ്ടോ?">Have a trip or event to share?</h2><p data-en="Create your organizer profile, publish experiences and manage bookings in one place." data-ml="ഓർഗനൈസർ പ്രൊഫൈൽ സൃഷ്ടിച്ച് അനുഭവങ്ങൾ പ്രസിദ്ധീകരിക്കുകയും ബുക്കിംഗുകൾ നിയന്ത്രിക്കുകയും ചെയ്യൂ.">Create your organizer profile, publish experiences and manage bookings in one place.</p></div><a href="#organizer-signup" class="button light" data-en="Get started" data-ml="തുടങ്ങാം">Get started</a></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">T</span><span>TripNest</span></a><p data-en="Discover more. Go together. Make memories." data-ml="കൂടുതൽ കണ്ടെത്തൂ. ഒരുമിച്ച് യാത്ര ചെയ്യൂ. ഓർമ്മകൾ സൃഷ്ടിക്കൂ.">Discover more. Go together. Make memories.</p><small>© 2026 TripNest · <span data-en="Demo version" data-ml="ഡെമോ പതിപ്പ്">Demo version</span></small></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
