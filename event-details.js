@@ -65,7 +65,7 @@ detailEl("freeBookingForm").addEventListener("submit", async (event) => {
   const button = detailEl("confirmFreeBooking");
   const message = detailEl("bookingMessage");
   const names = detailEl("attendeeNames").value
-    .split(/\\r?\\n/)
+    .split(/\r?\n/)
     .map(name => name.trim())
     .filter(Boolean);
   if (!names.length) {
