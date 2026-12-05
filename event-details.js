@@ -96,6 +96,25 @@ detailEl("freeBookingForm").addEventListener("submit", async (event) => {
       ticketList.appendChild(item);
     });
     message.appendChild(ticketList);
+
+    const emailStatus = document.createElement("p");
+    emailStatus.textContent = detailLang === "ml"
+      ? "ബുക്കിംഗ് സ്ഥിരീകരിച്ചു. സ്ഥിരീകരണ ഇമെയിൽ അയയ്ക്കുന്നു..."
+      : "Booking confirmed. Sending your confirmation email...";
+    message.appendChild(emailStatus);
+
+    const { data: emailResult, error: emailError } = await detailDb.functions.invoke("send-booking-email", {
+      body: { booking_reference: data.booking_reference }
+    });
+    if (emailError || emailResult?.error) {
+      emailStatus.textContent = detailLang === "ml"
+        ? "ബുക്കിംഗ് വിജയിച്ചു; പക്ഷേ ഇമെയിൽ അയയ്ക്കാനായില്ല. My Bookings-ൽ ടിക്കറ്റ് ലഭ്യമാണ്."
+        : "Booking succeeded, but the email could not be sent. Your ticket is available in My Bookings.";
+      emailStatus.classList.add("error");
+      console.error("TripNest booking email:", emailError || emailResult?.error);
+    } else {
+      emailStatus.textContent = (detailLang === "ml" ? "സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു: " : "Confirmation email sent to: ") + (emailResult.email || "");
+    }
   } catch (error) {
     message.textContent = error.message || (detailLang === "ml" ? "ബുക്കിംഗ് പരാജയപ്പെട്ടു." : "Booking failed.");
     message.classList.add("error");
