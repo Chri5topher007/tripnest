@@ -75,11 +75,23 @@ async function odLoadEvents(){
   const {data,error}=await odSupabase.from("events").select("*").eq("organizer_id",odOrganizer.id).order("created_at",{ascending:false});
   if(error){$("odEvents").innerHTML="";odMessage(error.message,true);return;}
   odEvents=data||[];
-  if(!odEvents.length){$("odEvents").innerHTML='<div class="od-empty">You have not created any trips or events yet. Select “Create trip / event” to begin.</div>';return;}
-  $("odEvents").innerHTML=odEvents.map(ev=>{
+  if(!odEvents.length){$("odEvents").innerHTML='<div class="od-empty">You have not created any trips or events yet. Select “Create trip / event” to begin.</div>';}
+  else $("odEvents").innerHTML=odEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
     const date=ev.start_date?new Date(ev.start_date+"T00:00:00").toLocaleDateString():"Date not set";
     return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
+  }).join("");
+  await odLoadBookings();
+}
+async function odLoadBookings(){
+  const root=$("odBookings");if(!root)return;
+  root.innerHTML='<div class="od-empty">Loading bookings…</div>';
+  const {data,error}=await odSupabase.from("bookings").select("id,event_id,user_id,booking_reference,attendee_count,total_amount,booking_status,created_at,event:events!inner(id,title,organizer_id),tickets(id,attendee_name,attendee_age,pickup_point,transport_mode,qr_token,checked_in_at)").eq("event.organizer_id",odOrganizer.id).order("created_at",{ascending:false});
+  if(error){root.innerHTML='<div class="od-empty">Could not load bookings: '+odEscape(error.message)+'</div>';return;}
+  if(!data||!data.length){root.innerHTML='<div class="od-empty">No bookings received yet.</div>';return;}
+  root.innerHTML=data.map(b=>{
+    const tickets=(b.tickets||[]).map(t=>'<div class="od-booking-attendee"><strong>'+odEscape(t.attendee_name||"Attendee")+'</strong>'+(t.attendee_age!=null?'<span>Age: '+odEscape(t.attendee_age)+'</span>':'')+(t.pickup_point?'<span>Pickup: '+odEscape(t.pickup_point)+'</span>':'')+(t.transport_mode?'<span>Travel: '+odEscape(t.transport_mode)+'</span>':'')+'<span>Ticket: '+odEscape(t.qr_token||"")+'</span><span>'+(t.checked_in_at?'Checked in':'Not checked in')+'</span></div>').join("");
+    return '<article class="od-booking-card"><div class="od-booking-title"><h3>'+odEscape(b.event?.title||"Trip / Event")+'</h3><span class="od-status">'+odEscape(b.booking_status||"")+'</span></div><p>Booking reference: <strong>'+odEscape(b.booking_reference||"")+'</strong> · Attendees: '+odEscape(b.attendee_count??0)+'</p><p>Booking account ID: '+odEscape(b.user_id||"")+'</p><div class="od-booking-attendees">'+(tickets||'<p>No ticket details available.</p>')+'</div></article>';
   }).join("");
 }
 function odEscape(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -187,6 +199,7 @@ $("odNewButton").addEventListener("click",()=>{odResetForm();odShowPanel("form")
 $("odListTab").addEventListener("click",()=>odShowPanel("list"));
 $("odFormTab").addEventListener("click",()=>{odShowPanel("form");odInitMap();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
 $("odRefresh").addEventListener("click",odLoadEvents);
+if($("odBookingsRefresh"))$("odBookingsRefresh").addEventListener("click",odLoadBookings);
 $("odScannerStart").addEventListener("click",odStartScanner);
 $("odScannerStop").addEventListener("click",odStopScanner);
 $("odPlaceSearchButton").addEventListener("click",odSearchPlace);
