@@ -10,3 +10,5 @@
 .od-scan-success{color:#187344}
 .od-scan-warning{color:#a15b08}
 @media(max-width:650px){.od-scanner-panel{padding:15px}.od-scanner-panel .od-list-heading{align-items:flex-start;flex-direction:column}}
+
+.od-grid .od-check-label{display:block}.od-grid .od-check-label span{display:flex;align-items:center;gap:9px;font-weight:600}.od-grid .od-check-label input{width:18px;min-height:18px;margin:0}.od-grid label small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.5}
