@@ -52,6 +52,9 @@
             <label>Ticket price (₹)<input id="odPrice" type="number" min="0" step="0.01" value="0" required></label>
             <label>Available seats<input id="odCapacity" type="number" min="1" step="1" placeholder="Leave blank if unlimited"></label>
             <label class="od-wide">Poster image URL (optional)<input id="odPoster" type="url" placeholder="https://…"></label>
+            <label class="od-wide">Pickup points (optional — add one place per line)<textarea id="odPickupPoints" rows="3" placeholder="Thrissur&#10;Angamaly&#10;Kochi"></textarea><small>Leave this empty if guests should go directly to the event / trip location.</small></label>
+            <label class="od-wide">Travel options (optional — add one option per line)<textarea id="odTransportOptions" rows="2" placeholder="Organizer vehicle&#10;Own vehicle"></textarea><small>Leave this empty if no travel-mode choice is needed.</small></label>
+            <label class="od-wide od-check-label"><span><input id="odCollectAge" type="checkbox" checked> Ask each attendee's age during booking</span></label>
           </div>
           <div class="od-map-block">
             <h3>Choose location on map</h3>
