@@ -2,125 +2,16 @@ const DETAIL_SUPABASE_URL="https://cedjtawsmihozjkllurj.supabase.co";
 const DETAIL_SUPABASE_KEY="sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
 const detailDb=window.supabase.createClient(DETAIL_SUPABASE_URL,DETAIL_SUPABASE_KEY);
 let detailLang="en";
-const detailText={en:{loading:"Loading experience details…",missing:"This experience could not be found or is no longer published.",error:"Could not load details: ",free:"Free",seats:"Not specified",organizer:"Organizer details are not available.",booking:"Online booking is coming soon. Please check back later."},ml:{loading:"യാത്ര / പരിപാടിയുടെ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…",missing:"ഈ യാത്ര / പരിപാടി കണ്ടെത്താനായില്ല അല്ലെങ്കിൽ പ്രസിദ്ധീകരണം പിൻവലിച്ചു.",error:"വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: ",free:"സൗജന്യം",seats:"വിവരം നൽകിയിട്ടില്ല",organizer:"ഓർഗനൈസറുടെ വിവരങ്ങൾ ലഭ്യമല്ല.",booking:"ഓൺലൈൻ ബുക്കിംഗ് ഉടൻ ലഭ്യമാകും. പിന്നീട് വീണ്ടും പരിശോധിക്കുക."}};
+const detailText={en:{missing:"This experience could not be found or is no longer published.",error:"Could not load details: ",free:"Free",seats:"Not specified",organizer:"Organizer details are not available."},ml:{missing:"ഈ യാത്ര / പരിപാടി കണ്ടെത്താനായില്ല അല്ലെങ്കിൽ പ്രസിദ്ധീകരണം പിൻവലിച്ചു.",error:"വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: ",free:"സൗജന്യം",seats:"വിവരം നൽകിയിട്ടില്ല",organizer:"ഓർഗനൈസറുടെ വിവരങ്ങൾ ലഭ്യമല്ല."}};
 const detailEl=id=>document.getElementById(id);
-function detailDate(value){return value?new Date(value+"T00:00:00").toLocaleDateString(detailLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}):(detailLang==="ml"?"നൽകിയിട്ടില്ല":"Not specified");}
-function setDetailLanguage(lang){detailLang=lang;document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ml]").forEach(el=>el.textContent=lang==="ml"?el.dataset.ml:el.dataset.en);detailEl("detailLangToggle").textContent=lang==="ml"?"English":"മലയാളം";if(window.currentDetailEvent)renderDetail(window.currentDetailEvent,window.currentDetailOrganizer);}
-function renderDetail(ev,org){
-  window.currentDetailEvent=ev;window.currentDetailOrganizer=org;
-  detailEl("detailCategory").textContent=ev.category|| (detailLang==="ml"?"അനുഭവം":"Experience");
-  detailEl("detailTitle").textContent=ev.title||"TripNest Experience";
-  detailEl("detailLocation").textContent="📍 "+(ev.location||"");
-  detailEl("detailDescription").textContent=ev.description||(detailLang==="ml"?"കൂടുതൽ വിവരങ്ങൾ ലഭ്യമല്ല.":"No description provided.");
-  detailEl("detailPrice").textContent=Number(ev.ticket_price||0)>0?"₹"+Number(ev.ticket_price).toLocaleString("en-IN"):detailText[detailLang].free;
-  detailEl("detailStart").textContent=detailDate(ev.start_date);
-  detailEl("detailEnd").textContent=detailDate(ev.end_date);
-  detailEl("detailCapacity").textContent=ev.capacity==null?detailText[detailLang].seats:String(ev.capacity);
-  detailEl("detailOrganizerName").textContent=org?.organization_name||"TripNest Organizer";
-  detailEl("detailOrganizerDescription").textContent=org?.description||detailText[detailLang].organizer;
-  const poster=detailEl("detailPoster"),fallback=detailEl("detailPosterFallback");
-  if(ev.poster_url&&/^https?:\/\//i.test(ev.poster_url)){poster.src=ev.poster_url;poster.style.display="block";fallback.style.display="none";}else{poster.removeAttribute("src");poster.style.display="none";fallback.style.display="grid";}
-  if(ev.latitude!=null&&ev.longitude!=null){detailEl("detailDirections").href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ev.latitude+","+ev.longitude);detailEl("detailDirections").hidden=false;}else{detailEl("detailDirections").hidden=true;}
-}
-async function loadEventDetail(){
-  const id=new URLSearchParams(location.search).get("id");
-  if(!id){detailEl("detailStatus").textContent=detailText.en.missing;return;}
-  try{
-    const {data:ev,error}=await detailDb.from("events").select("id,organizer_id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude").eq("id",id).eq("status","published").maybeSingle();
-    if(error)throw error;if(!ev){detailEl("detailStatus").textContent=detailText.en.missing;return;}
-    let org=null;
-    if(ev.organizer_id){const result=await detailDb.from("organizers").select("organization_name,description").eq("id",ev.organizer_id).maybeSingle();if(!result.error)org=result.data;}
-    detailEl("detailStatus").hidden=true;detailEl("eventDetail").hidden=false;renderDetail(ev,org);
-  }catch(error){detailEl("detailStatus").textContent=detailText.en.error+error.message;detailEl("detailStatus").classList.add("error");}
-}
+function detailDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString(detailLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}):(detailLang==="ml"?"നൽകിയിട്ടില്ല":"Not specified");}
+function setDetailLanguage(lang){detailLang=lang;document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ml]").forEach(el=>el.textContent=lang==="ml"?el.dataset.ml:el.dataset.en);detailEl("detailLangToggle").textContent=lang==="ml"?"English":"മലയാളം";if(window.currentDetailEvent)renderDetail(window.currentDetailEvent,window.currentDetailOrganizer);if(window.currentDetailEvent)renderAttendeeForm();}
+function renderDetail(ev,org){window.currentDetailEvent=ev;window.currentDetailOrganizer=org;detailEl("detailCategory").textContent=ev.category||(detailLang==="ml"?"അനുഭവം":"Experience");detailEl("detailTitle").textContent=ev.title||"TripNest Experience";detailEl("detailLocation").textContent="📍 "+(ev.location||"");detailEl("detailDescription").textContent=ev.description||(detailLang==="ml"?"കൂടുതൽ വിവരങ്ങൾ ലഭ്യമല്ല.":"No description provided.");detailEl("detailPrice").textContent=Number(ev.ticket_price||0)>0?"₹"+Number(ev.ticket_price).toLocaleString("en-IN"):detailText[detailLang].free;detailEl("detailStart").textContent=detailDate(ev.start_date);detailEl("detailEnd").textContent=detailDate(ev.end_date);detailEl("detailCapacity").textContent=ev.capacity==null?detailText[detailLang].seats:String(ev.capacity);detailEl("detailOrganizerName").textContent=org?.organization_name||"TripNest Organizer";detailEl("detailOrganizerDescription").textContent=org?.description||detailText[detailLang].organizer;const p=detailEl("detailPoster"),f=detailEl("detailPosterFallback");if(ev.poster_url&&/^https?:\/\//i.test(ev.poster_url)){p.src=ev.poster_url;p.style.display="block";f.style.display="none";}else{p.removeAttribute("src");p.style.display="none";f.style.display="grid";}if(ev.latitude!=null&&ev.longitude!=null){detailEl("detailDirections").href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ev.latitude+","+ev.longitude);detailEl("detailDirections").hidden=false;}else detailEl("detailDirections").hidden=true;}
+function makeField(parent,label,type,required=true,options=[]){const wrap=document.createElement("label");wrap.className="attendee-field";const caption=document.createElement("span");caption.textContent=label;wrap.append(caption);const input=document.createElement(type==="select"?"select":"input");if(type!=="select")input.type=type;input.required=required;if(type==="text")input.placeholder=detailLang==="ml"?"പേര് നൽകുക":"Enter name";if(type==="number"){input.min="0";input.max="120";input.step="1";input.placeholder=detailLang==="ml"?"പ്രായം":"Age";}if(type==="select"){const blank=document.createElement("option");blank.value="";blank.textContent=detailLang==="ml"?"തിരഞ്ഞെടുക്കുക":"Please select";input.append(blank);options.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;input.append(o);});}wrap.append(input);parent.append(wrap);return input;}
+function renderAttendeeForm(){const ev=window.currentDetailEvent;if(!ev)return;const root=detailEl("attendeeFields");root.replaceChildren();const points=Array.isArray(ev.pickup_points)?ev.pickup_points:[];const modes=Array.isArray(ev.transport_options)?ev.transport_options:[];const rows=window.bookingAttendeeRows||1;for(let i=0;i<rows;i++){const card=document.createElement("section");card.className="attendee-card";const head=document.createElement("div");head.className="attendee-heading";head.textContent=(detailLang==="ml"?"യാത്രക്കാരൻ ":"Attendee ")+(i+1);if(i>0){const rm=document.createElement("button");rm.type="button";rm.className="remove-attendee-button";rm.textContent=detailLang==="ml"?"നീക്കം ചെയ്യുക":"Remove";rm.onclick=()=>{window.bookingAttendeeRows--;renderAttendeeForm();};head.append(rm);}card.append(head);makeField(card,detailLang==="ml"?"പേര്":"Full name","text");if(ev.collect_attendee_age===true)makeField(card,detailLang==="ml"?"പ്രായം":"Age","number");if(points.length)makeField(card,detailLang==="ml"?"പിക്കപ്പ് പോയിന്റ്":"Pickup point","select",true,points);if(modes.length)makeField(card,detailLang==="ml"?"യാത്രാമാർഗം":"Transport option","select",true,modes);root.append(card);}detailEl("addAttendeeButton").hidden=rows>=20;detailEl("addAttendeeButton").textContent=detailLang==="ml"?"+ മറ്റൊരു യാത്രക്കാരനെ ചേർക്കുക":"+ Add another attendee";}
+async function loadEventDetail(){const id=new URLSearchParams(location.search).get("id");if(!id){detailEl("detailStatus").textContent=detailText.en.missing;return;}try{const {data:ev,error}=await detailDb.from("events").select("id,organizer_id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude,kind,pickup_points,transport_options,collect_attendee_age").eq("id",id).eq("status","published").maybeSingle();if(error)throw error;if(!ev){detailEl("detailStatus").textContent=detailText.en.missing;return;}let org=null;if(ev.organizer_id){const r=await detailDb.from("organizers").select("organization_name,description").eq("id",ev.organizer_id).maybeSingle();if(!r.error)org=r.data;}detailEl("detailStatus").hidden=true;detailEl("eventDetail").hidden=false;renderDetail(ev,org);}catch(e){detailEl("detailStatus").textContent=detailText.en.error+e.message;detailEl("detailStatus").classList.add("error");}}
 detailEl("detailLangToggle").addEventListener("click",()=>setDetailLanguage(detailLang==="en"?"ml":"en"));
-detailEl("detailBookButton").addEventListener("click", async () => {
-  const { data: { user }, error } = await detailDb.auth.getUser();
-  const message = detailEl("bookingMessage");
-  message.textContent = "";
-  detailEl("bookingLoginLink").hidden = true;
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-  if (!user) {
-    message.textContent = detailLang === "ml"
-      ? "ബുക്ക് ചെയ്യാൻ ആദ്യം സൈൻ ഇൻ ചെയ്യണം."
-      : "Please sign in before booking.";
-    detailEl("bookingLoginLink").hidden = false;
-    return;
-  }
-  if (window.currentDetailEvent && Number(window.currentDetailEvent.ticket_price || 0) > 0) {
-    message.textContent = detailLang === "ml"
-      ? "പണമടച്ചുള്ള ബുക്കിംഗ് ഉടൻ ലഭ്യമാകും."
-      : "Paid booking will be available after payment setup.";
-    return;
-  }
-  detailEl("freeBookingForm").hidden = false;
-  detailEl("attendeeNames").focus();
-});
-
-detailEl("freeBookingForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = detailEl("confirmFreeBooking");
-  const message = detailEl("bookingMessage");
-  const names = detailEl("attendeeNames").value
-    .split(/\r?\n/)
-    .map(name => name.trim())
-    .filter(Boolean);
-  if (!names.length) {
-    message.textContent = detailLang === "ml" ? "യാത്രക്കാരുടെ പേര് നൽകുക." : "Please enter at least one attendee name.";
-    return;
-  }
-  button.disabled = true;
-  button.textContent = detailLang === "ml" ? "ബുക്കിംഗ് ചെയ്യുന്നു..." : "Booking...";
-  message.textContent = "";
-  try {
-    const { data, error } = await detailDb.rpc("create_free_booking", {
-      p_event_id: new URLSearchParams(location.search).get("id"),
-      p_attendee_names: names
-    });
-    if (error) throw error;
-    detailEl("freeBookingForm").hidden = true;
-    detailEl("detailBookButton").disabled = true;
-    message.textContent = (detailLang === "ml" ? "ബുക്കിംഗ് വിജയിച്ചു! റഫറൻസ്: " : "Booking successful! Reference: ") + data.booking_reference;
-    const ticketList = document.createElement("ul");
-    ticketList.className = "booking-ticket-list";
-    (data.tickets || []).forEach(ticket => {
-      const item = document.createElement("li");
-      const attendee = document.createElement("strong");
-      attendee.textContent = ticket.attendee_name;
-      const token = document.createElement("code");
-      token.textContent = ticket.qr_token;
-      item.append(attendee, token);
-      ticketList.appendChild(item);
-    });
-    message.appendChild(ticketList);
-
-    const emailStatus = document.createElement("p");
-    emailStatus.textContent = detailLang === "ml"
-      ? "ബുക്കിംഗ് സ്ഥിരീകരിച്ചു. സ്ഥിരീകരണ ഇമെയിൽ അയയ്ക്കുന്നു..."
-      : "Booking confirmed. Sending your confirmation email...";
-    message.appendChild(emailStatus);
-
-    const { data: emailResult, error: emailError } = await detailDb.functions.invoke("send-booking-email", {
-      body: { booking_reference: data.booking_reference }
-    });
-    if (emailError || emailResult?.error) {
-      emailStatus.textContent = detailLang === "ml"
-        ? "ബുക്കിംഗ് വിജയിച്ചു; പക്ഷേ ഇമെയിൽ അയയ്ക്കാനായില്ല. My Bookings-ൽ ടിക്കറ്റ് ലഭ്യമാണ്."
-        : "Booking succeeded, but the email could not be sent. Your ticket is available in My Bookings.";
-      emailStatus.classList.add("error");
-      console.error("TripNest booking email:", emailError || emailResult?.error);
-    } else {
-      emailStatus.textContent = (detailLang === "ml" ? "സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു: " : "Confirmation email sent to: ") + (emailResult.email || "");
-    }
-  } catch (error) {
-    message.textContent = error.message || (detailLang === "ml" ? "ബുക്കിംഗ് പരാജയപ്പെട്ടു." : "Booking failed.");
-    message.classList.add("error");
-  } finally {
-    button.disabled = false;
-    button.textContent = detailLang === "ml" ? "സൗജന്യ ബുക്കിംഗ് ഉറപ്പാക്കുക" : "Confirm free booking";
-  }
-});
+detailEl("addAttendeeButton").addEventListener("click",()=>{window.bookingAttendeeRows=Math.min(20,(window.bookingAttendeeRows||1)+1);renderAttendeeForm();});
+detailEl("detailBookButton").addEventListener("click",async()=>{const {data:{user},error}=await detailDb.auth.getUser();const msg=detailEl("bookingMessage");msg.textContent="";detailEl("bookingLoginLink").hidden=true;if(error){msg.textContent=error.message;return;}if(!user){msg.textContent=detailLang==="ml"?"ബുക്ക് ചെയ്യാൻ ആദ്യം സൈൻ ഇൻ ചെയ്യണം.":"Please sign in before booking.";detailEl("bookingLoginLink").hidden=false;return;}if(Number(window.currentDetailEvent?.ticket_price||0)>0){msg.textContent=detailLang==="ml"?"പണമടച്ചുള്ള ബുക്കിംഗ് ഉടൻ ലഭ്യമാകും.":"Paid booking will be available after payment setup.";return;}window.bookingAttendeeRows=1;renderAttendeeForm();detailEl("freeBookingForm").hidden=false;detailEl("attendeeFields").querySelector("input")?.focus();});
+detailEl("freeBookingForm").addEventListener("submit",async e=>{e.preventDefault();const btn=detailEl("confirmFreeBooking"),msg=detailEl("bookingMessage");const attendees=[...detailEl("attendeeFields").querySelectorAll(".attendee-card")].map(card=>{const fields=[...card.querySelectorAll("input,select")];return{attendee_name:fields[0]?.value.trim()||"",attendee_age:fields.find(x=>x.type==="number")?.value||null,pickup_point:fields.filter(x=>x.tagName==="SELECT")[0]?.value||null,transport_mode:fields.filter(x=>x.tagName==="SELECT")[1]?.value||null};});if(!attendees.length||attendees.some(a=>!a.attendee_name)){msg.textContent=detailLang==="ml"?"എല്ലാ യാത്രക്കാരുടെയും പേര് നൽകുക.":"Please enter every attendee's name.";return;}btn.disabled=true;btn.textContent=detailLang==="ml"?"ബുക്കിംഗ് ചെയ്യുന്നു...":"Booking...";msg.textContent="";msg.classList.remove("error");try{const {data,error}=await detailDb.rpc("create_free_booking",{p_event_id:new URLSearchParams(location.search).get("id"),p_attendees:attendees});if(error)throw error;detailEl("freeBookingForm").hidden=true;detailEl("detailBookButton").disabled=true;msg.textContent=(detailLang==="ml"?"ബുക്കിംഗ് വിജയിച്ചു! റഫറൻസ്: ":"Booking successful! Reference: ")+data.booking_reference;const list=document.createElement("ul");list.className="booking-ticket-list";(data.tickets||[]).forEach(t=>{const li=document.createElement("li"),name=document.createElement("strong"),code=document.createElement("code");name.textContent=t.attendee_name;code.textContent=t.qr_token;li.append(name,code);list.append(li);});msg.append(list);const emailStatus=document.createElement("p");emailStatus.textContent=detailLang==="ml"?"ബുക്കിംഗ് സ്ഥിരീകരിച്ചു. സ്ഥിരീകരണ ഇമെയിൽ അയയ്ക്കുന്നു...":"Booking confirmed. Sending your confirmation email...";msg.append(emailStatus);const {data:emailResult,error:emailError}=await detailDb.functions.invoke("send-booking-email",{body:{booking_reference:data.booking_reference}});if(emailError||emailResult?.error){emailStatus.textContent=detailLang==="ml"?"ബുക്കിംഗ് വിജയിച്ചു; പക്ഷേ ഇമെയിൽ അയയ്ക്കാനായില്ല. My Bookings-ൽ ടിക്കറ്റ് ലഭ്യമാണ്.":"Booking succeeded, but the email could not be sent. Your ticket is available in My Bookings.";emailStatus.classList.add("error");console.error("TripNest booking email:",emailError||emailResult?.error);}else emailStatus.textContent=(detailLang==="ml"?"സ്ഥിരീകരണ ഇമെയിൽ അയച്ചു: ":"Confirmation email sent to: ")+(emailResult.email||"");}catch(err){msg.textContent=err.message||(detailLang==="ml"?"ബുക്കിംഗ് പരാജയപ്പെട്ടു.":"Booking failed.");msg.classList.add("error");}finally{btn.disabled=false;btn.textContent=detailLang==="ml"?"സൗജന്യ ബുക്കിംഗ് ഉറപ്പാക്കുക":"Confirm free booking";}});
 loadEventDetail();
