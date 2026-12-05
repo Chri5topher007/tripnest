@@ -326,6 +326,6 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js").catch(err => console.error("PWA service worker registration failed:", err));
+    navigator.serviceWorker.register("/service-worker.js?v=4").catch(err => console.error("PWA service worker registration failed:", err));
   });
 }
