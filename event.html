@@ -40,8 +40,8 @@
           <button id="detailBookButton" class="button primary detail-book-button" type="button" data-en="Book Now" data-ml="ഇപ്പോൾ ബുക്ക് ചെയ്യൂ">Book Now</button>
           <p class="detail-book-note" data-en="Free bookings are available now. Paid bookings will be enabled after payment setup." data-ml="സൗജന്യ ബുക്കിംഗ് ഇപ്പോൾ ലഭ്യമാണ്. പേയ്‌മെന്റ് സംവിധാനം സജ്ജമാക്കിയ ശേഷം പണമടച്ചുള്ള ബുക്കിംഗും ലഭ്യമാകും.">Free bookings are available now. Paid bookings will be enabled after payment setup.</p>
           <form id="freeBookingForm" class="free-booking-form" hidden>
-            <label for="attendeeNames" data-en="Attendee names (one name per line)" data-ml="യാത്രക്കാരുടെ പേരുകൾ (ഓരോ വരിയിലും ഒരു പേര്)">Attendee names (one name per line)</label>
-            <textarea id="attendeeNames" rows="4" maxlength="1000" required placeholder="Enter each attendee name on a new line"></textarea>
+            <div id="attendeeFields"></div>
+            <button id="addAttendeeButton" class="button secondary add-attendee-button" type="button">+ Add another attendee</button>
             <button id="confirmFreeBooking" class="button primary detail-book-button" type="submit" data-en="Confirm free booking" data-ml="സൗജന്യ ബുക്കിംഗ് ഉറപ്പാക്കുക">Confirm free booking</button>
           </form>
           <p id="bookingMessage" class="booking-message" role="status" aria-live="polite"></p>
