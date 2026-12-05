@@ -91,7 +91,7 @@ async function odLoadBookings(){
   if(!data||!data.length){root.innerHTML='<div class="od-empty">No bookings received yet.</div>';return;}
   root.innerHTML=data.map(b=>{
     const tickets=(b.tickets||[]).map(t=>'<div class="od-booking-attendee"><strong>'+odEscape(t.attendee_name||"Attendee")+'</strong>'+(t.attendee_age!=null?'<span>Age: '+odEscape(t.attendee_age)+'</span>':'')+(t.pickup_point?'<span>Pickup: '+odEscape(t.pickup_point)+'</span>':'')+(t.transport_mode?'<span>Travel: '+odEscape(t.transport_mode)+'</span>':'')+'<span>Ticket: '+odEscape(t.qr_token||"")+'</span><span>'+(t.checked_in_at?'Checked in':'Not checked in')+'</span></div>').join("");
-    return '<article class="od-booking-card"><div class="od-booking-title"><h3>'+odEscape(b.event?.title||"Trip / Event")+'</h3><span class="od-status">'+odEscape(b.booking_status||"")+'</span></div><p>Booking reference: <strong>'+odEscape(b.booking_reference||"")+'</strong> · Attendees: '+odEscape(b.attendee_count??0)+'</p><p>Booking account ID: '+odEscape(b.user_id||"")+'</p><div class="od-booking-attendees">'+(tickets||'<p>No ticket details available.</p>')+'</div></article>';
+    return '<article class="od-booking-card"><div class="od-booking-title"><h3>'+odEscape(b.event?.title||"Trip / Event")+'</h3><span class="od-status">'+odEscape(b.booking_status||"")+'</span></div><p>Booking reference: <strong>'+odEscape(b.booking_reference||"")+'</strong> · Attendees: '+odEscape(b.attendee_count??0)+'</p><div class="od-booking-attendees">'+(tickets||'<p>No ticket details available.</p>')+'</div></article>';
   }).join("");
 }
 function odEscape(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
