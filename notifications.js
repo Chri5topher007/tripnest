@@ -1,7 +1,7 @@
 (function(){
   const URL="https://cedjtawsmihozjkllurj.supabase.co";
   const KEY="sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
-  const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:"sb-cedjtawsmihozjkllurj-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const db=window.tripNestSupabase;
   const root=document.getElementById("tripnestNotifications");
   if(!root)return;
   const isMalayalam=()=>document.documentElement.lang==="ml";
