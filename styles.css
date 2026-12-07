@@ -171,3 +171,27 @@ body{
 .public-details-link{width:100%;margin-top:16px;padding:12px 16px;border-radius:10px}
 @media(max-width:800px){.card-image{height:205px}.cards{gap:18px}}
 @media(max-width:520px){.card-image{height:210px}.experience-card:hover{transform:none}}
+
+
+/* Make organizer actions as easy to spot as the main Explore action */
+.organizer-cta{
+  background:var(--green)!important;
+  color:#fff!important;
+  border:1px solid var(--green)!important;
+  box-shadow:0 8px 20px rgba(18,59,53,.18);
+}
+.organizer-cta:hover{
+  background:var(--green2)!important;
+  border-color:var(--green2)!important;
+  transform:translateY(-2px);
+  box-shadow:0 12px 24px rgba(18,59,53,.24);
+}
+.organizer-banner .organizer-cta{
+  background:#2d8067!important;
+  border-color:#2d8067!important;
+  color:#fff!important;
+}
+.organizer-banner .organizer-cta:hover{
+  background:#236b56!important;
+  border-color:#236b56!important;
+}
