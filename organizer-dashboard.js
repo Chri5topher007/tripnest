@@ -38,7 +38,7 @@ async function odSearchPlace(){
   finally{$("odPlaceSearchButton").disabled=false;$("odPlaceSearchButton").textContent="Search place";}
 }
 function odResetForm(){
-  $("odEventForm").reset();$("odEventId").value="";$("odPrice").value="0";odCurrentMedia=[];if($("odMediaPreview"))odRenderMediaPreview();
+  $("odEventForm").reset();$("odEventId").value="";$("odPrice").value="0";odCurrentMedia=[];if($("odMediaPreview"))odRenderMediaPreview();odUpdateSelectedMediaInfo();
   odLat=null;odLng=null;$("odCollectAge").checked=true;$("odLatText").textContent="Not selected";$("odLngText").textContent="Not selected";
   if(odMarker&&odMap){odMap.removeLayer(odMarker);odMarker=null;}
   $("odFormTitle").textContent="Create a new trip or event";
@@ -76,8 +76,10 @@ async function odSave(status){
       if(!media.some(x=>x.url===item.url))media.push(item);
     }
     const selected=[...$("odImageFiles").files].map(file=>({file,type:"image"})).concat([...$("odVideoFiles").files].map(file=>({file,type:"video"})));
-    for(const item of selected){
+    for(let uploadIndex=0;uploadIndex<selected.length;uploadIndex++){
+      const item=selected[uploadIndex];
       const file=item.file;
+      odMessage("Uploading media "+(uploadIndex+1)+" of "+selected.length+": "+file.name+"…");
       if(file.size>50*1024*1024)throw new Error(file.name+" is larger than 50 MB. Please choose a smaller file.");
       const ext=(file.name.split(".").pop()|| (item.type==="image"?"jpg":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"")|| (item.type==="image"?"jpg":"mp4");
       const path=odOrganizer.id+"/"+eventId+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
@@ -144,6 +146,12 @@ async function odLoadBookings(){
         return '<details class="od-booking-event"><summary><span><strong>'+odEscape(event.title||"Trip / Event")+'</strong><small>'+odEscape(event.location||"")+' · '+odEscape(odFormatDate(event.start_date))+'</small></span><span class="od-booking-count">'+count+' guest(s) <span aria-hidden="true">＋</span></span></summary><div class="od-booking-event-body">'+(bookings.length?guests:'<p class="od-empty">No bookings for this trip yet.</p>')+'</div></details>';
       }).join("")+'</section>';
   }).join("");
+}
+function odUpdateSelectedMediaInfo(){
+  const info=$("odSelectedMediaInfo");if(!info)return;
+  const photos=[...($("odImageFiles")?.files||[])],videos=[...($("odVideoFiles")?.files||[])];
+  const parts=[];if(photos.length)parts.push(photos.length+" photo"+(photos.length===1?"":"s"));if(videos.length)parts.push(videos.length+" video"+(videos.length===1?"":"s"));
+  info.textContent=parts.length?parts.join(" and ")+" selected. They will upload together when you save this trip / event.":"No new photos or videos selected yet.";
 }
 function odRenderMediaPreview(){
   const root=$("odMediaPreview");if(!root)return;
@@ -259,6 +267,7 @@ if($("odBookingsRefresh"))$("odBookingsRefresh").addEventListener("click",odLoad
 if($("odBookingDate"))$("odBookingDate").addEventListener("change",odLoadBookings);
 if($("odBookingDateClear"))$("odBookingDateClear").addEventListener("click",()=>{$("odBookingDate").value="";odLoadBookings();});
 if($("odMediaPreview"))$("odMediaPreview").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-media]");if(btn){odCurrentMedia.splice(Number(btn.dataset.removeMedia),1);odRenderMediaPreview();}});
+$("odImageFiles").addEventListener("change",odUpdateSelectedMediaInfo);$("odVideoFiles").addEventListener("change",odUpdateSelectedMediaInfo);
 $("odScannerStart").addEventListener("click",odStartScanner);
 $("odScannerStop").addEventListener("click",odStopScanner);
 $("odPlaceSearchButton").addEventListener("click",odSearchPlace);
