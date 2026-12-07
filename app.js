@@ -269,6 +269,14 @@ async function ensureOrganizerProfile(user) {
   }
 }
 
+async function tripNestIsOrganizer(user) {
+  if (!user) return false;
+  const { data, error } = await supabaseClient
+    .from("organizers").select("id").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
 async function handleAuthSubmit(event) {
   event.preventDefault();
   const email = document.getElementById("tnEmail").value.trim();
@@ -305,6 +313,12 @@ async function handleAuthSubmit(event) {
         if (authAccountType === "organizer") await ensureOrganizerProfile(data.user);
         showAuthMessage(t("signedIn"));
         await refreshAuthButton(data.user);
+        const isOrganizer = await tripNestIsOrganizer(data.user);
+        if (isOrganizer) {
+          window.location.replace("/organizer.html");
+          return;
+        }
+        window.setTimeout(closeAuth, 900);
       } else {
         showAuthMessage(t("checkEmail"));
       }
@@ -313,14 +327,10 @@ async function handleAuthSubmit(event) {
       if (error) throw error;
       if (data.user) {
         await ensureOrganizerProfile(data.user);
-        const { data: organizerProfile, error: organizerLookupError } = await supabaseClient
-          .from("organizers").select("id").eq("user_id", data.user.id).maybeSingle();
-        if (organizerLookupError) throw organizerLookupError;
+        const isOrganizer = await tripNestIsOrganizer(data.user);
         showAuthMessage(t("signedIn"));
         await refreshAuthButton(data.user);
-        // Organizer accounts should always land on their dashboard after signing in,
-        // even when they opened the sign-in form from the homepage.
-        if (organizerProfile || new URLSearchParams(window.location.search).get("next") === "organizer") {
+        if (isOrganizer) {
           window.location.replace("/organizer.html");
           return;
         }
