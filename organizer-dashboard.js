@@ -35,23 +35,67 @@ function odInitLocationAutocomplete(){
   input.dataset.autocompleteReady="true";
   input.addEventListener("input",()=>{
     const query=input.value.trim().toLocaleLowerCase();
-    const matches=odKnownLocations.filter(value=>!query||value.toLocaleLowerCase().split(/[,،]/).some(part=>part.trim().startsWith(query))).slice(0,12);
+    const matches=odKnownLocations.filter(value=>{
+      if(!query)return true;
+      const normalized=value.toLocaleLowerCase();
+      const words=normalized.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      return normalized.includes(query)||words.some(word=>word.startsWith(query));
+    }).slice(0,12);
     list.innerHTML=matches.map(value=>'<option value="'+odEscape(value)+'"></option>').join("");
   });
 }
+async function odGeocodePlace(query){
+  const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(query);
+  const response=await fetch(url,{headers:{"Accept-Language":"en"}});
+  if(!response.ok)throw new Error("Place search is temporarily unavailable.");
+  const results=await response.json();
+  if(!results.length)throw new Error("No matching place found. Try a nearby town, landmark or full address.");
+  odSetPin(results[0].lat,results[0].lon);
+  $("odLocation").value=results[0].display_name||results[0].name||query;
+  return results[0];
+}
 async function odSearchPlace(){
-  const q=$("odPlaceSearch").value.trim();if(!q){odMessage("Enter a place name to search.",true);return;}
+  const q=$("odPlaceSearch").value.trim();if(!q){odMessage("Enter a place name or paste a Google Maps link.",true);return;}
   $("odPlaceSearchButton").disabled=true;$("odPlaceSearchButton").textContent="Searching…";
-  try{
-    const url="https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q);
-    const response=await fetch(url,{headers:{"Accept-Language":"en"}});
-    if(!response.ok)throw new Error("Place search is temporarily unavailable.");
-    const results=await response.json();if(!results.length)throw new Error("No matching place found. Try a nearby town or landmark.");
-    odSetPin(results[0].lat,results[0].lon);
-    $("odLocation").value=results[0].display_name||results[0].name||q;
-    odMessage("Place found. You can click the map to fine-tune the pin.");
-  }catch(e){odMessage(e.message||"Could not search this place.",true);}
+  try{await odGeocodePlace(q);odMessage("Place found. You can click the map to fine-tune the pin.");}
+  catch(e){odMessage(e.message||"Could not search this place.",true);}
   finally{$("odPlaceSearchButton").disabled=false;$("odPlaceSearchButton").textContent="Search place";}
+}
+function odCoordinatesFromMapUrl(raw){
+  try{
+    const url=new URL(raw);
+    const patterns=[
+      /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+      /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+      /[?&](?:q|query|destination|ll)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/
+    ];
+    for(const pattern of patterns){
+      const match=raw.match(pattern);
+      if(match){const lat=Number(match[1]),lng=Number(match[2]);if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};}
+    }
+    const q=url.searchParams.get("q")||url.searchParams.get("query")||url.searchParams.get("destination");
+    if(q){const pair=q.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/);if(pair)return {lat:Number(pair[1]),lng:Number(pair[2])};return {query:q.replace(/\+/g," ")};}
+    const place=raw.match(/\/place\/([^/?]+)/);
+    if(place)return {query:decodeURIComponent(place[1].replace(/\+/g," "))};
+  }catch(e){}
+  return null;
+}
+async function odUseMapUrl(){
+  const raw=$("odMapUrl").value.trim();if(!raw){odMessage("Paste a Google Maps link first.",true);return;}
+  $("odMapUrlButton").disabled=true;$("odMapUrlButton").textContent="Using link…";
+  try{
+    const found=odCoordinatesFromMapUrl(raw);
+    if(found&&found.lat!=null){
+      odSetPin(found.lat,found.lng);
+      $("odPlaceSearch").value=found.lat+","+found.lng;
+      odMessage("Map link location selected. Add or confirm the location name above.");
+    }else if(found&&found.query){
+      $("odPlaceSearch").value=found.query;
+      await odGeocodePlace(found.query);
+      odMessage("Map link place found. You can click the map to fine-tune the pin.");
+    }else throw new Error("This link does not contain readable location details. Open Google Maps and copy the full place link, or use Search place.");
+  }catch(e){odMessage(e.message||"Could not read this map link.",true);}
+  finally{$("odMapUrlButton").disabled=false;$("odMapUrlButton").textContent="Use map link";}
 }
 function odResetForm(){
   $("odEventForm").reset();$("odEventId").value="";$("odPrice").value="0";odCurrentMedia=[];if($("odMediaPreview"))odRenderMediaPreview();odUpdateSelectedMediaInfo();
@@ -302,6 +346,8 @@ $("odScannerStart").addEventListener("click",odStartScanner);
 $("odScannerStop").addEventListener("click",odStopScanner);
 $("odPlaceSearchButton").addEventListener("click",odSearchPlace);
 $("odPlaceSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();odSearchPlace();}});
+$("odMapUrlButton").addEventListener("click",odUseMapUrl);
+$("odMapUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();odUseMapUrl();}});
 $("odSaveDraft").addEventListener("click",()=>odSave("draft"));
 $("odEventForm").addEventListener("submit",e=>{e.preventDefault();odSave("published");});
 $("odCancelEdit").addEventListener("click",()=>{odResetForm();odShowPanel("list");});
