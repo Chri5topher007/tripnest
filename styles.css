@@ -120,3 +120,54 @@ body{
   backdrop-filter:blur(8px);
 }
 @media(max-width:800px){body{background-attachment:scroll!important}}
+
+
+/* Premium public experience cards */
+.cards{gap:26px}
+.experience-card{
+  border:1px solid rgba(221,231,222,.95);
+  border-radius:20px;
+  overflow:hidden;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 10px 28px rgba(20,55,43,.08);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+.experience-card:hover{
+  transform:translateY(-7px);
+  box-shadow:0 22px 42px rgba(20,55,43,.16);
+  border-color:#bfd5c5;
+}
+.card-image{
+  height:220px;
+  background:linear-gradient(135deg,#d8e8d9,#83a994 58%,#315f53);
+}
+.public-event-image:after{
+  content:"";
+  position:absolute;
+  inset:35% 0 0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(8,30,24,.24));
+}
+.public-event-poster{z-index:0;transition:transform .7s ease,opacity .35s ease}
+.experience-card:hover .public-event-poster{transform:scale(1.045)}
+.public-event-image .tag{z-index:3;left:16px;top:16px;padding:8px 12px;font-size:10px;letter-spacing:.7px;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.card-image-fallback{
+  position:absolute;inset:0;overflow:hidden;
+  background:linear-gradient(155deg,#dcebdc 0%,#9bbda7 48%,#315f53 100%);
+}
+.fallback-sun{
+  position:absolute;width:76px;height:76px;border-radius:50%;right:17%;top:16%;
+  background:linear-gradient(135deg,#ffe7b0,#e9b66e);box-shadow:0 0 40px rgba(255,230,177,.4);
+}
+.fallback-hill{position:absolute;left:-8%;right:-8%;bottom:-2%;height:66%;border-radius:50% 50% 0 0/30% 30% 0 0;transform:rotate(-5deg)}
+.fallback-hill-back{background:linear-gradient(140deg,#8db49a,#527e68);bottom:9%;left:18%;transform:rotate(9deg)}
+.fallback-hill-front{background:linear-gradient(130deg,#47775f,#204b40);bottom:-28%;left:-12%;right:-5%;height:72%;transform:rotate(-7deg)}
+.fallback-caption{position:absolute;z-index:2;left:17px;bottom:17px;color:rgba(255,255,255,.92);font-size:10px;font-weight:850;letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.card-content{padding:21px}
+.card-content h3{line-height:1.3}
+.card-content>p:not(.location){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-bottom{margin-top:18px;padding-top:15px}
+.public-details-link{width:100%;margin-top:16px;padding:12px 16px;border-radius:10px}
+@media(max-width:800px){.card-image{height:205px}.cards{gap:18px}}
+@media(max-width:520px){.card-image{height:210px}.experience-card:hover{transform:none}}
