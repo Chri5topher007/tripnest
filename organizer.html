@@ -55,6 +55,7 @@
             <label>End date<input id="odEnd" type="date"></label>
             <label>Ticket price (₹)<input id="odPrice" type="number" min="0" step="0.01" value="0" required></label>
             <label>Available seats<input id="odCapacity" type="number" min="1" step="1" placeholder="Leave blank if unlimited"></label>
+            <label class="od-wide od-check-label"><span><input id="odBookingClosed" type="checkbox"> Manually mark as Fully Booked (close bookings)</span><small>Tick this to stop new bookings. Untick it to reopen bookings.</small></label>
             <label class="od-wide">Poster image URL (optional)<input id="odPoster" type="url" placeholder="https://…"></label>
             <label class="od-wide">Gallery image URLs (one URL per line)<textarea id="odImageUrls" rows="2" placeholder="https://example.com/photo.jpg"></textarea></label>
             <label class="od-wide">Video URLs (one URL per line)<textarea id="odVideoUrls" rows="2" placeholder="https://example.com/video.mp4"></textarea></label>
@@ -83,6 +84,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=6"></script>
+  <script src="/organizer-dashboard.js?v=7"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=7").catch(console.error);}</script></body>
 </html>
