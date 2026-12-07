@@ -2,7 +2,7 @@
 // The publishable key is intended for browser use. Never put a service_role/secret key here.
 const SUPABASE_URL = "https://cedjtawsmihozjkllurj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: "sb-cedjtawsmihozjkllurj-auth-token", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
 let currentLang = "en";
 const langToggle = document.getElementById("langToggle");
