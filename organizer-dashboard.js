@@ -1,7 +1,7 @@
 // TripNest Organizer Dashboard. Uses the existing browser-safe Supabase publishable key.
 const OD_SUPABASE_URL = "https://cedjtawsmihozjkllurj.supabase.co";
 const OD_SUPABASE_KEY = "sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
-const odSupabase = window.supabase.createClient(OD_SUPABASE_URL, OD_SUPABASE_KEY);
+const odSupabase = window.supabase.createClient(OD_SUPABASE_URL, OD_SUPABASE_KEY, { auth: { storageKey: "sb-cedjtawsmihozjkllurj-auth-token", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const $ = id => document.getElementById(id);
 let odUser = null, odOrganizer = null, odMap = null, odMarker = null, odLat = null, odLng = null;
 let odEvents = [], odCurrentMedia = [];
