@@ -32,3 +32,49 @@ button,input,select,textarea{font:inherit}
 .od-notice,.notice{line-height:1.65}
 footer{border-color:var(--tn-border)}
 @media(max-width:650px){.topbar{min-height:64px}.button{min-height:44px}.detail-booking,.my-booking-card,#odFormPanel,.od-scanner-panel{border-radius:15px}}
+
+/* Shared TripNest page and experience components */
+:root{
+  --tn-content-width:1120px;
+  --tn-page-gutter:clamp(16px,3vw,28px);
+  --tn-heading:#123b35;
+  --tn-body:#263a32;
+}
+.detail-main,.my-bookings-main,.od-wrap{
+  width:min(100% - (var(--tn-page-gutter) * 2),var(--tn-content-width));
+  margin-inline:auto;
+}
+.detail-main,.my-bookings-main,.od-wrap{padding-top:clamp(28px,4vw,46px)}
+.detail-back{font-weight:750}
+.detail-copy h1,.my-bookings-heading h1,.od-heading h1{
+  color:var(--tn-heading);
+  letter-spacing:-.04em;
+  line-height:1.12;
+}
+:where(.experience-card,.detail-booking,.my-booking-card,#odFormPanel,.od-event,.od-stat,.od-scanner-panel,.od-booking-card,.od-booking-event){
+  border:1px solid var(--tn-border);
+  border-radius:var(--tn-radius);
+  box-shadow:var(--tn-shadow);
+}
+:where(.experience-card,.my-booking-card,.od-event,.od-booking-card,.od-booking-event){
+  background:var(--tn-surface);
+}
+:where(.detail-booking,#odFormPanel,.od-scanner-panel){
+  background:linear-gradient(155deg,#fff 0%,#f7faf7 100%);
+}
+:where(.card-content,.my-booking-card,.od-event,.od-booking-card){color:var(--tn-body)}
+:where(.card-content h3,.my-booking-card h2,.od-event h3,.od-booking-title h3){color:var(--tn-heading)}
+:where(.detail-fact,.booking-meta){border-color:var(--tn-border)}
+:where(.detail-option-list li,.ticket-travel-details>div,.od-booking-filter){
+  border-color:var(--tn-border);
+  border-radius:var(--tn-radius-sm);
+}
+:where(.od-grid input,.od-grid select,.od-grid textarea,.od-map-search input,.booking-meta input){
+  border-radius:var(--tn-radius-sm);
+}
+:where(.button,.lang-btn){min-height:44px}
+@media(max-width:650px){
+  .detail-main,.my-bookings-main,.od-wrap{padding-bottom:54px}
+  :where(.experience-card,.detail-booking,.my-booking-card,#odFormPanel,.od-event,.od-stat,.od-scanner-panel,.od-booking-card,.od-booking-event){border-radius:15px}
+}
+
