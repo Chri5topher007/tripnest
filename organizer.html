@@ -7,12 +7,11 @@
   <title>Organizer Dashboard — TripNest</title>
   <link rel="stylesheet" href="/styles.css?v=4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/organizer-dashboard.css?v=5">
+  <link rel="stylesheet" href="/organizer-dashboard.css?v=6">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/"><span class="brand-mark">T</span><span>TripNest</span></a>
-    <div class="top-actions"><a class="login-link" href="/?next=organizer">Sign in / Back to website</a></div>
+    <div class="brand"><span class="brand-mark">T</span><span>TripNest Organizer</span></div>
   </header>
   <main class="od-wrap">
     <section class="od-heading">
@@ -21,6 +20,7 @@
     </section>
     <div id="odNotice" class="od-notice" role="status">Checking your account…</div>
     <section id="odApp" hidden>
+      <section id="odOverview" class="od-overview" aria-label="Booking overview"><article class="od-stat"><span>Total bookings</span><strong id="odTotalBookings">0</strong></article><article class="od-stat"><span>Guests checked in</span><strong id="odTotalCheckedIn">0</strong></article><article class="od-stat"><span>Pending check-in</span><strong id="odTotalPending">0</strong></article></section>
       <div class="od-tabs"><button class="od-tab active" id="odListTab" type="button">My Events</button><button class="od-tab" id="odFormTab" type="button">Create / Edit</button></div>
 
       <section class="od-scanner-panel" aria-labelledby="odScannerTitle">
@@ -86,6 +86,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=10"></script>
+  <script src="/organizer-dashboard.js?v=11"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=8").catch(console.error);}</script></body>
 </html>
