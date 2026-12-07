@@ -44,7 +44,7 @@ function odResetForm(){
   $("odFormTitle").textContent="Create a new trip or event";
 }
 function odLines(value){return [...new Set(value.split("\n").map(x=>x.trim()).filter(Boolean))];}
-function odDateOnly(value){if(!value)return "";const raw=String(value).trim();const m=raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);if(m){const d=new Date(m[1]+"T00:00:00Z");return Number.isNaN(d.getTime())?"":m[1];}const d=new Date(raw);if(Number.isNaN(d.getTime()))return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function odDateOnly(value){if(!value)return "";const raw=String(value).trim();const m=raw.match(/^(\d{4}-\d{2}-\d{2})/);if(m){const d=new Date(m[1]+"T00:00:00Z");return Number.isNaN(d.getTime())?"":m[1];}const d=new Date(raw);if(Number.isNaN(d.getTime()))return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function odReadForm(){
   const title=$("odTitle").value.trim(),location=$("odLocation").value.trim();
   const startDate=odDateOnly($("odStart").value),endDate=odDateOnly($("odEnd").value);
