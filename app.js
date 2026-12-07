@@ -43,7 +43,9 @@ function renderPublicEvents() {
     const category = escapePublicText(ev.category || "Experience");
     const price = Number(ev.ticket_price || 0);
     const date = ev.start_date ? new Date(ev.start_date + "T00:00:00").toLocaleDateString(currentLang === "ml" ? "ml-IN" : "en-IN") : "";
-    const poster = ev.poster_url ? '<img class="public-event-poster" src="' + escapePublicText(ev.poster_url) + '" alt="' + title + '" loading="lazy" onerror="this.remove()">' : '<span class="image-emoji">✦</span>';
+    const galleryPhoto = Array.isArray(ev.media_urls) ? ev.media_urls.find(item => item && item.type !== "video" && typeof item.url === "string" && item.url.startsWith("http")) : null;
+    const posterUrl = (ev.poster_url && ev.poster_url.startsWith("http")) ? ev.poster_url : (galleryPhoto ? galleryPhoto.url : "");
+    const poster = posterUrl ? '<img class="public-event-poster" src="' + escapePublicText(posterUrl) + '" alt="' + title + '" loading="lazy" onerror="this.remove()">' : '<span class="image-emoji">✦</span>';
     const mapLink = ev.latitude != null && ev.longitude != null ? '<a class="public-map-link" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ev.latitude + "," + ev.longitude) + '" target="_blank" rel="noopener">Directions ↗</a>' : "";
     return '<article class="experience-card"><div class="card-image public-event-image"><span class="tag">' + category + '</span>' + poster + '</div><div class="card-content"><p class="location">' + location + (date ? ' · ' + escapePublicText(date) : '') + '</p><h3>' + title + '</h3><p>' + description + '</p><div class="card-bottom"><b>' + (price > 0 ? '₹' + price.toLocaleString("en-IN") : (currentLang === "ml" ? "സൗജന്യം" : "Free")) + '</b><span>' + (currentLang === "ml" ? "പ്രസിദ്ധീകരിച്ചത്" : "Published") + '</span></div>' + mapLink + '<a class="button primary public-details-link" href="/event.html?id=' + encodeURIComponent(ev.id) + '">' + (currentLang === "ml" ? "വിശദാംശങ്ങൾ കാണുക" : "View details") + '</a></div></article>';
   }).join("");
@@ -56,7 +58,7 @@ function escapePublicText(value) {
 async function loadPublicEvents() {
   const cards = document.getElementById("sampleCards");
   try {
-    const { data, error } = await supabaseClient.from("events").select("id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude").eq("status", "published").order("created_at", { ascending: false });
+    const { data, error } = await supabaseClient.from("events").select("id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude,media_urls").eq("status", "published").order("created_at", { ascending: false });
     if (error) throw error;
     publicEvents = data || [];
     renderPublicEvents();
