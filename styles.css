@@ -92,3 +92,31 @@ body{
   background:linear-gradient(100deg,rgba(18,59,53,.92),rgba(40,91,72,.78)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85") center/cover!important;
 }
 @media(max-width:800px){body{background-attachment:scroll!important}}
+
+
+/* TripNest visual refinement: stronger travel imagery, with readable text */
+body{
+  background-image:linear-gradient(rgba(248,251,247,.66),rgba(248,251,247,.70)),url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2200&q=90")!important;
+  background-position:center center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+.hero{
+  background:linear-gradient(90deg,rgba(247,249,244,.78),rgba(239,246,239,.42)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=90") center/cover!important;
+}
+.hero-text-panel{
+  background:linear-gradient(125deg,rgba(8,35,29,.56),rgba(13,57,45,.34)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1400&q=90") center/cover!important;
+  box-shadow:0 24px 60px rgba(10,35,28,.28);
+  border:1px solid rgba(255,255,255,.55);
+}
+.hero-text-kicker{color:#e2f2e8!important}
+.hero-text-panel h2{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+.hero-text-panel p{color:rgba(255,255,255,.92)!important;text-shadow:0 1px 8px rgba(0,0,0,.24)}
+.hero-text-points span{
+  background:rgba(255,255,255,.18)!important;
+  border-color:rgba(255,255,255,.52)!important;
+  color:#fff!important;
+  backdrop-filter:blur(8px);
+}
+@media(max-width:800px){body{background-attachment:scroll!important}}
