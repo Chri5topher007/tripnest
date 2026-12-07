@@ -375,8 +375,22 @@ if (organizerStart) organizerStart.addEventListener("click", event => {
   openAuth("signup", "organizer");
 });
 
-supabaseClient.auth.getSession().then(({ data }) => {
-  refreshAuthButton(data.session ? data.session.user : null);
+supabaseClient.auth.getSession().then(async ({ data, error }) => {
+  if (error) {
+    console.error("TripNest session check failed:", error);
+    return;
+  }
+  const user = data.session ? data.session.user : null;
+  await refreshAuthButton(user);
+  // Also route organizers who arrive with an existing session (for example,
+  // after confirming their email) to the dashboard.
+  if (user) {
+    try {
+      if (await tripNestIsOrganizer(user)) window.location.replace("/organizer.html");
+    } catch (roleError) {
+      console.error("TripNest account role check failed:", roleError);
+    }
+  }
 });
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   refreshAuthButton(session ? session.user : null);
