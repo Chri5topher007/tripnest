@@ -31,12 +31,15 @@ function renderPublicEvents() {
   publicCardTimers = [];
   const term = document.getElementById("searchText").value.trim().toLowerCase();
   const priceFilter = document.getElementById("typeSelect").value;
+  const locationTerm = (document.getElementById("locationText")?.value || "").trim().toLowerCase();
   const filtered = publicEvents.filter(ev => {
     const haystack = [ev.title, ev.description, ev.location, ev.category].join(" ").toLowerCase();
     const matchesTerm = !term || haystack.includes(term);
+    const eventLocation = String(ev.location || "").toLowerCase();
+    const matchesLocation = !locationTerm || eventLocation.includes(locationTerm) || locationTerm.split(",").some(part => part.trim().length > 2 && eventLocation.includes(part.trim()));
     const price = Number(ev.ticket_price || 0);
     const matchesPrice = priceFilter === "all" || (priceFilter === "free" && price === 0) || (priceFilter === "paid" && price > 0);
-    return matchesTerm && matchesPrice;
+    return matchesTerm && matchesLocation && matchesPrice;
   });
   const cards = document.getElementById("sampleCards");
   cards.innerHTML = filtered.map(ev => {
@@ -78,6 +81,7 @@ async function loadPublicEvents() {
     const { data, error } = await supabaseClient.from("events").select("id,title,description,category,location,start_date,end_date,ticket_price,capacity,poster_url,status,latitude,longitude,media_urls").eq("status", "published").order("created_at", { ascending: false });
     if (error) throw error;
     publicEvents = data || [];
+    updateHomeLocationSuggestions([]);
     renderPublicEvents();
   } catch (error) {
     cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "യാത്രകൾ ലോഡ് ചെയ്യാനായില്ല: " : "Could not load published experiences: ") + escapePublicText(error.message) + '</p>';
@@ -88,6 +92,34 @@ const searchText = document.getElementById("searchText");
 if (searchText) searchText.addEventListener("keydown", e => {
   if (e.key === "Enter") renderPublicEvents();
 });
+const locationText = document.getElementById("locationText");
+const locationSuggestions = document.getElementById("locationSuggestions");
+let homeLocationTimer = null, homeLocationController = null;
+function updateHomeLocationSuggestions(items) {
+  if (!locationSuggestions) return;
+  const values = [...new Set([...(items || []).map(x => x.display_name), ...publicEvents.map(x => x.location).filter(Boolean)])].slice(0, 12);
+  locationSuggestions.innerHTML = values.map(value => '<option value="' + escapePublicText(value) + '"></option>').join("");
+}
+if (locationText) {
+  locationText.addEventListener("input", () => {
+    renderPublicEvents();
+    clearTimeout(homeLocationTimer);
+    if (homeLocationController) homeLocationController.abort();
+    const query = locationText.value.trim();
+    if (query.length < 3) { updateHomeLocationSuggestions([]); return; }
+    homeLocationTimer = setTimeout(async () => {
+      homeLocationController = new AbortController();
+      try {
+        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=" + encodeURIComponent(query);
+        const response = await fetch(url, {signal: homeLocationController.signal, headers: {"Accept-Language": currentLang === "ml" ? "ml,en" : "en"}});
+        if (response.ok) updateHomeLocationSuggestions(await response.json());
+      } catch (error) { if (error.name !== "AbortError") console.warn("Location suggestions unavailable", error); }
+    }, 900);
+  });
+  locationText.addEventListener("change", renderPublicEvents);
+  locationText.addEventListener("keydown", e => { if (e.key === "Enter") renderPublicEvents(); });
+}
+
 document.getElementById("typeSelect").addEventListener("change", renderPublicEvents);
 loadPublicEvents();
 
