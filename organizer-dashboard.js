@@ -5,6 +5,7 @@ const odSupabase = window.supabase.createClient(OD_SUPABASE_URL, OD_SUPABASE_KEY
 const $ = id => document.getElementById(id);
 let odUser = null, odOrganizer = null, odMap = null, odMarker = null, odLat = null, odLng = null;
 let odEvents = [], odCurrentMedia = [];
+let odLocationTimer = null, odLocationController = null, odLocationResults = [];
 
 function odMessage(message, error=false){const notice=$("odNotice");notice.hidden=false;notice.textContent=message;notice.classList.toggle("error",error);const feedback=$("odFormFeedback");if(feedback){feedback.textContent=message;feedback.classList.toggle("error",error);}}
 function odShowPanel(which){
@@ -23,6 +24,30 @@ function odInitMap(){
   odMap.on("click",e=>odSetPin(e.latlng.lat,e.latlng.lng));
   setTimeout(()=>odMap.invalidateSize(),150);
 }
+function odInitLocationAutocomplete(){
+  const input=$("odLocation"),list=$("odLocationSuggestions");
+  if(!input||input.dataset.autocompleteReady)return;
+  input.dataset.autocompleteReady="true";
+  input.addEventListener("input",()=>{
+    clearTimeout(odLocationTimer);
+    if(odLocationController)odLocationController.abort();
+    const query=input.value.trim();
+    if(query.length<3){list.innerHTML="";return;}
+    odLocationTimer=setTimeout(async()=>{
+      odLocationController=new AbortController();
+      try{
+        const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q="+encodeURIComponent(query),{signal:odLocationController.signal,headers:{"Accept-Language":"en"}});
+        if(!response.ok)return;
+        odLocationResults=await response.json();
+        list.innerHTML=odLocationResults.map((place,index)=>'<option value="'+odEscape(place.display_name)+'"></option>').join("");
+      }catch(error){if(error.name!=="AbortError")console.warn("Location suggestions unavailable",error);}
+    },1000);
+  });
+  input.addEventListener("change",()=>{
+    const selected=odLocationResults.find(place=>place.display_name===input.value);
+    if(selected){odSetPin(selected.lat,selected.lon);$("odPlaceSearch").value=selected.display_name;odMessage("Location selected. Map coordinates saved.");}
+  });
+}
 async function odSearchPlace(){
   const q=$("odPlaceSearch").value.trim();if(!q){odMessage("Enter a place name to search.",true);return;}
   $("odPlaceSearchButton").disabled=true;$("odPlaceSearchButton").textContent="Searching…";
@@ -32,7 +57,7 @@ async function odSearchPlace(){
     if(!response.ok)throw new Error("Place search is temporarily unavailable.");
     const results=await response.json();if(!results.length)throw new Error("No matching place found. Try a nearby town or landmark.");
     odSetPin(results[0].lat,results[0].lon);
-    if(!$("odLocation").value.trim())$("odLocation").value=results[0].name||q;
+    $("odLocation").value=results[0].display_name||results[0].name||q;
     odMessage("Place found. You can click the map to fine-tune the pin.");
   }catch(e){odMessage(e.message||"Could not search this place.",true);}
   finally{$("odPlaceSearchButton").disabled=false;$("odPlaceSearchButton").textContent="Search place";}
@@ -272,9 +297,10 @@ async function odStart(){
   odOrganizer=organizer;$("odWelcome").textContent="Welcome, "+(organizer.organization_name||"Organizer")+". Manage your trips and events here.";
   $("odNotice").hidden=true;$("odApp").hidden=false;await odLoadEvents();
 }
+odInitLocationAutocomplete();
 $("odNewButton").addEventListener("click",()=>{odResetForm();odShowPanel("form");odInitMap();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
 $("odListTab").addEventListener("click",()=>odShowPanel("list"));
-$("odFormTab").addEventListener("click",()=>{odShowPanel("form");odInitMap();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
+$("odFormTab").addEventListener("click",()=>{odShowPanel("form");odInitMap();odInitLocationAutocomplete();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
 $("odRefresh").addEventListener("click",odLoadEvents);
 if($("odBookingsRefresh"))$("odBookingsRefresh").addEventListener("click",odLoadBookings);
 if($("odBookingDate"))$("odBookingDate").addEventListener("change",odLoadBookings);
