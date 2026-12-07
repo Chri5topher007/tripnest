@@ -94,27 +94,18 @@ if (searchText) searchText.addEventListener("keydown", e => {
 });
 const locationText = document.getElementById("locationText");
 const locationSuggestions = document.getElementById("locationSuggestions");
-let homeLocationTimer = null, homeLocationController = null;
-function updateHomeLocationSuggestions(items) {
+function updateHomeLocationSuggestions() {
   if (!locationSuggestions) return;
-  const values = [...new Set([...(items || []).map(x => x.display_name), ...publicEvents.map(x => x.location).filter(Boolean)])].slice(0, 12);
+  const query = (locationText?.value || "").trim().toLocaleLowerCase();
+  const values = [...new Set(publicEvents.map(x => String(x.location || "").trim()).filter(Boolean))]
+    .filter(value => !query || value.toLocaleLowerCase().split(/[,،]/).some(part => part.trim().startsWith(query)))
+    .slice(0, 12);
   locationSuggestions.innerHTML = values.map(value => '<option value="' + escapePublicText(value) + '"></option>').join("");
 }
 if (locationText) {
   locationText.addEventListener("input", () => {
+    updateHomeLocationSuggestions();
     renderPublicEvents();
-    clearTimeout(homeLocationTimer);
-    if (homeLocationController) homeLocationController.abort();
-    const query = locationText.value.trim();
-    if (query.length < 3) { updateHomeLocationSuggestions([]); return; }
-    homeLocationTimer = setTimeout(async () => {
-      homeLocationController = new AbortController();
-      try {
-        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=" + encodeURIComponent(query);
-        const response = await fetch(url, {signal: homeLocationController.signal, headers: {"Accept-Language": currentLang === "ml" ? "ml,en" : "en"}});
-        if (response.ok) updateHomeLocationSuggestions(await response.json());
-      } catch (error) { if (error.name !== "AbortError") console.warn("Location suggestions unavailable", error); }
-    }, 900);
   });
   locationText.addEventListener("change", renderPublicEvents);
   locationText.addEventListener("keydown", e => { if (e.key === "Enter") renderPublicEvents(); });
