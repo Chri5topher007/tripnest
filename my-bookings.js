@@ -1,6 +1,6 @@
 const MY_BOOKINGS_SUPABASE_URL="https://cedjtawsmihozjkllurj.supabase.co";
 const MY_BOOKINGS_SUPABASE_KEY="sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
-const myBookingsDb=window.supabase.createClient(MY_BOOKINGS_SUPABASE_URL,MY_BOOKINGS_SUPABASE_KEY);
+const myBookingsDb=window.supabase.createClient(MY_BOOKINGS_SUPABASE_URL,MY_BOOKINGS_SUPABASE_KEY,{auth:{storageKey:"sb-cedjtawsmihozjkllurj-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let bookingsLang="en";
 const bookingText={
  en:{loading:"Loading your bookings…",signedOut:"You are not signed in.",empty:"You have no bookings yet. Explore trips and events to make your first booking.",error:"Could not load bookings: ",reference:"Booking reference",status:"Status",attendees:"Attendees",total:"Total paid",tickets:"Tickets & attendee details",token:"Ticket code",checked:"✓ Checked in",notChecked:"● Pending check-in",free:"Free",qr:"Show this QR code at the entry",date:"Date",location:"Location",pickup:"Pickup point",transport:"Transport option",age:"Age",noTickets:"Ticket details are not available for this booking.",qrError:"QR could not be generated. Please use the ticket code below."},
