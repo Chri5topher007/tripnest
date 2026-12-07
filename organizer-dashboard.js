@@ -5,7 +5,7 @@ const odSupabase = window.supabase.createClient(OD_SUPABASE_URL, OD_SUPABASE_KEY
 const $ = id => document.getElementById(id);
 let odUser = null, odOrganizer = null, odMap = null, odMarker = null, odLat = null, odLng = null;
 let odEvents = [], odCurrentMedia = [];
-let odLocationTimer = null, odLocationController = null, odLocationResults = [];
+let odKnownLocations = [];
 
 function odMessage(message, error=false){const notice=$("odNotice");notice.hidden=false;notice.textContent=message;notice.classList.toggle("error",error);const feedback=$("odFormFeedback");if(feedback){feedback.textContent=message;feedback.classList.toggle("error",error);}}
 function odShowPanel(which){
@@ -24,28 +24,19 @@ function odInitMap(){
   odMap.on("click",e=>odSetPin(e.latlng.lat,e.latlng.lng));
   setTimeout(()=>odMap.invalidateSize(),150);
 }
+async function odLoadKnownLocations(){
+  const {data,error}=await odSupabase.from("events").select("location").not("location","is",null);
+  if(error){console.warn("Could not load saved TripNest locations:",error.message);return;}
+  odKnownLocations=[...new Set((data||[]).map(row=>String(row.location||"").trim()).filter(Boolean))];
+}
 function odInitLocationAutocomplete(){
   const input=$("odLocation"),list=$("odLocationSuggestions");
   if(!input||input.dataset.autocompleteReady)return;
   input.dataset.autocompleteReady="true";
   input.addEventListener("input",()=>{
-    clearTimeout(odLocationTimer);
-    if(odLocationController)odLocationController.abort();
-    const query=input.value.trim();
-    if(query.length<3){list.innerHTML="";return;}
-    odLocationTimer=setTimeout(async()=>{
-      odLocationController=new AbortController();
-      try{
-        const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q="+encodeURIComponent(query),{signal:odLocationController.signal,headers:{"Accept-Language":"en"}});
-        if(!response.ok)return;
-        odLocationResults=await response.json();
-        list.innerHTML=odLocationResults.map((place,index)=>'<option value="'+odEscape(place.display_name)+'"></option>').join("");
-      }catch(error){if(error.name!=="AbortError")console.warn("Location suggestions unavailable",error);}
-    },1000);
-  });
-  input.addEventListener("change",()=>{
-    const selected=odLocationResults.find(place=>place.display_name===input.value);
-    if(selected){odSetPin(selected.lat,selected.lon);$("odPlaceSearch").value=selected.display_name;odMessage("Location selected. Map coordinates saved.");}
+    const query=input.value.trim().toLocaleLowerCase();
+    const matches=odKnownLocations.filter(value=>!query||value.toLocaleLowerCase().split(/[,،]/).some(part=>part.trim().startsWith(query))).slice(0,12);
+    list.innerHTML=matches.map(value=>'<option value="'+odEscape(value)+'"></option>').join("");
   });
 }
 async function odSearchPlace(){
@@ -295,7 +286,7 @@ async function odStart(){
   if(orgError)throw orgError;
   if(!organizer){odMessage("This login does not have an Organizer profile. Please sign out and use your separate Organizer account.",true);return;}
   odOrganizer=organizer;$("odWelcome").textContent="Welcome, "+(organizer.organization_name||"Organizer")+". Manage your trips and events here.";
-  $("odNotice").hidden=true;$("odApp").hidden=false;await odLoadEvents();
+  $("odNotice").hidden=true;$("odApp").hidden=false;await odLoadKnownLocations();await odLoadEvents();
 }
 odInitLocationAutocomplete();
 $("odNewButton").addEventListener("click",()=>{odResetForm();odShowPanel("form");odInitMap();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
