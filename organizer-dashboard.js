@@ -76,7 +76,7 @@ async function odSave(status){
     const selected=[...$("odImageFiles").files].map(file=>({file,type:"image"})).concat([...$("odVideoFiles").files].map(file=>({file,type:"video"})));
     for(const item of selected){
       const file=item.file;
-      if(file.size>150*1024*1024)throw new Error(file.name+" is larger than 150 MB. Please choose a smaller file.");
+      if(file.size>50*1024*1024)throw new Error(file.name+" is larger than 50 MB. Please choose a smaller file.");
       const ext=(file.name.split(".").pop()|| (item.type==="image"?"jpg":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"")|| (item.type==="image"?"jpg":"mp4");
       const path=odOrganizer.id+"/"+eventId+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
       const {error:uploadError}=await odSupabase.storage.from("tripnest-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
