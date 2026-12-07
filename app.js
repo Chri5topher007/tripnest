@@ -68,7 +68,8 @@ function renderPublicEvents() {
   document.getElementById("noResults").hidden = filtered.length !== 0;
   if (!filtered.length && !publicEvents.length) cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "ഇപ്പോൾ പ്രസിദ്ധീകരിച്ച യാത്രകളോ പരിപാടികളോ ഇല്ല." : "No trips or events have been published yet.") + '</p>';
 }
-function formatPublicDate(value) { if (!value) return ""; const raw=String(value).trim(); const match=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if(match){ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]); const check=new Date(Date.UTC(y,m-1,d)); if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return ""; return new Date(y,m-1,d).toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}); } const parsed=new Date(raw); return Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});}\nfunction escapePublicText(value) {
+function formatPublicDate(value) { if (!value) return ""; const raw=String(value).trim(); const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(match){ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]); const check=new Date(Date.UTC(y,m-1,d)); if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return ""; return new Date(y,m-1,d).toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}); } const parsed=new Date(raw); return Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});}
+function escapePublicText(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 async function loadPublicEvents() {
