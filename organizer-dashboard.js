@@ -274,8 +274,8 @@ async function odPublishExisting(id){
 }
 async function odDelete(id){
   if(!confirm("Delete this event? This cannot be undone."))return;
-  const {error}=await odSupabase.from("events").delete().eq("id",id).eq("organizer_id",odOrganizer.id);
-  if(error)odMessage(error.message,true);else{odMessage("Event deleted.");await odLoadEvents();}
+  const {data,error}=await odSupabase.from("events").delete().eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
+  if(error)odMessage(error.message,true);else if(!data||data.length===0)odMessage("This event was not deleted. Please check that you are signed in with the Organizer account that created it and that DELETE permission is enabled.",true);else{odMessage("Event deleted.");await odLoadEvents();}
 }
 
 let odQrScanner = null, odScannerRunning = false, odLastScanned = "";
