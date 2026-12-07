@@ -61,3 +61,10 @@
 .od-overview{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:650px){.od-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .od-booking-filter select{min-height:40px;min-width:min(100%,260px);padding:8px 34px 8px 10px;border:1px solid #dce3dc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+
+/* Put the event selector directly beside the overview totals */
+.od-overview{grid-template-columns:minmax(150px,1.2fr) repeat(4,minmax(0,1fr));align-items:stretch}
+.od-overview-filter{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#f7faf7}
+.od-overview-filter label{font-size:12px;font-weight:800;color:var(--green)}
+.od-overview-filter select{width:100%;min-height:44px;padding:9px 30px 9px 11px;border:1px solid #cfdacf;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+@media(max-width:850px){.od-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.od-overview-filter{grid-column:1/-1}}
