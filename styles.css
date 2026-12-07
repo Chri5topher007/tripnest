@@ -195,3 +195,8 @@ body{
   background:#236b56!important;
   border-color:#236b56!important;
 }
+
+/* Location autocomplete search layout */
+.search-panel{grid-template-columns:minmax(220px,1.5fr) minmax(200px,1.15fr) minmax(150px,.8fr) auto}
+.search-panel input[list],.search-panel input[type=search]{min-width:0}
+@media(max-width:760px){.search-panel{grid-template-columns:1fr 1fr}.search-panel>div:first-child{grid-column:1/-1}.search-panel .search-button{grid-column:1/-1}}
