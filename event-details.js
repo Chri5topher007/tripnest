@@ -1,6 +1,6 @@
 const DETAIL_SUPABASE_URL="https://cedjtawsmihozjkllurj.supabase.co";
 const DETAIL_SUPABASE_KEY="sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
-const detailDb=window.supabase.createClient(DETAIL_SUPABASE_URL,DETAIL_SUPABASE_KEY,{auth:{storageKey:"sb-cedjtawsmihozjkllurj-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const detailDb=window.tripNestSupabase;
 let detailLang="en";
 const detailText={en:{missing:"This experience could not be found or is no longer published.",error:"Could not load details: ",free:"Free",seats:"Not specified",organizer:"Organizer details are not available."},ml:{missing:"ഈ യാത്ര / പരിപാടി കണ്ടെത്താനായില്ല അല്ലെങ്കിൽ പ്രസിദ്ധീകരണം പിൻവലിച്ചു.",error:"വിവരങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: ",free:"സൗജന്യം",seats:"വിവരം നൽകിയിട്ടില്ല",organizer:"ഓർഗനൈസറുടെ വിവരങ്ങൾ ലഭ്യമല്ല."}};
 const detailEl=id=>document.getElementById(id);
