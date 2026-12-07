@@ -103,11 +103,12 @@ async function odLoadEvents(){
   const {data,error}=await odSupabase.from("events").select("*").eq("organizer_id",odOrganizer.id).order("created_at",{ascending:false});
   if(error){$("odEvents").innerHTML="";odMessage(error.message,true);return;}
   odEvents=data||[];
+  await Promise.all(odEvents.map(async ev=>{const result=await odSupabase.rpc("get_event_availability",{p_event_id:ev.id});const a=Array.isArray(result.data)?result.data[0]:result.data;ev.availability=a||null;}));
   if(!odEvents.length){$("odEvents").innerHTML='<div class="od-empty">You have not created any trips or events yet. Select “Create trip / event” to begin.</div>';}
   else $("odEvents").innerHTML=odEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
     const date=odFormatDate(ev.start_date);
-    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":"")+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
+    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":(ev.availability?.is_full?" · Fully Booked":""))+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
   await odLoadBookings();
 }
