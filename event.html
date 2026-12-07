@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icon-192.png">
   <link rel="stylesheet" href="/styles.css?v=4">
-  <link rel="stylesheet" href="/event-details.css?v=2">
+  <link rel="stylesheet" href="/event-details.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +20,7 @@
     <a class="detail-back" href="/#explore" data-en="← Back to experiences" data-ml="← യാത്രകളിലേക്കും പരിപാടികളിലേക്കും മടങ്ങുക">← Back to experiences</a>
     <p id="detailStatus" class="notice" role="status">Loading experience details…</p>
     <article id="eventDetail" hidden>
-      <div class="detail-hero"><img id="detailPoster" alt=""><div id="detailPosterFallback" class="detail-poster-fallback">✦</div></div>
+      <div class="detail-hero"><img id="detailPoster" alt=""><div id="detailPosterFallback" class="detail-poster-fallback">✦</div></div><section id="detailGallery" class="detail-gallery" hidden aria-label="Trip photos and videos"></section>
       <div class="detail-layout">
         <section class="detail-copy">
           <span id="detailCategory" class="detail-category"></span>
@@ -52,6 +52,6 @@
   </main>
   <footer><a class="brand footer-brand" href="/"><span class="brand-mark">T</span><span>TripNest</span></a><p>Discover more. Go together. Make memories.</p><small>© 2026 TripNest</small></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/event-details.js?v=2"></script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=4").catch(console.error);}</script></body>
+  <script src="/event-details.js?v=3"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=5").catch(console.error);}</script></body>
 </html>
