@@ -50,3 +50,14 @@ body.tn-modal-open{overflow:hidden}
 .hero-text-points span{padding:8px 12px;border:1px solid #ffffffc9;border-radius:20px;background:#ffffff8c;color:#315e4e;font-size:11px;font-weight:750}
 @media(max-width:800px){.hero-text-panel{height:auto;min-height:235px;padding:28px}}
 @media(max-width:520px){.hero-text-panel{min-height:220px;padding:25px}.hero-text-panel h2{font-size:27px}}
+
+/* TripNest soft travel-photo atmosphere */
+body{background-color:#f8faf7;background-image:linear-gradient(rgba(250,252,249,.93),rgba(250,252,249,.93)),url("https://images.unsplash.com/photo-1757864003642-cf32b8a90e68?auto=format&fit=crop&w=2000&q=80");background-position:center,center;background-size:cover;background-attachment:fixed}
+.topbar{background:rgba(255,255,255,.88);backdrop-filter:blur(14px)}
+.hero{background:linear-gradient(100deg,rgba(247,245,239,.96),rgba(239,246,239,.83)),url("https://images.unsplash.com/photo-1757864003642-cf32b8a90e68?auto=format&fit=crop&w=1800&q=80") center/cover}
+.hero-text-panel{background:linear-gradient(110deg,rgba(231,241,233,.90),rgba(219,235,224,.72)),url("https://images.unsplash.com/photo-1757864003642-cf32b8a90e68?auto=format&fit=crop&w=1100&q=80") center/cover}
+.section{background:rgba(255,255,255,.62)}
+.steps-section{background:rgba(242,247,241,.82);backdrop-filter:blur(8px)}
+.search-panel,.experience-card{background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
+.organizer-banner{box-shadow:0 18px 50px rgba(18,59,53,.16)}
+@media(max-width:800px){body{background-attachment:scroll}}
