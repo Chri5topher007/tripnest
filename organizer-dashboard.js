@@ -62,8 +62,11 @@ async function odSave(status){
     const payload=odReadForm();payload.status=status;
     const id=$("odEventId").value;let eventId=id;
     if(id){
-      const result=await odSupabase.from("events").update(payload).eq("id",id).eq("organizer_id",odOrganizer.id).select("id").single();
-      if(result.error)throw result.error;eventId=result.data.id;
+      const result=await odSupabase.from("events").update(payload).eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
+      if(result.error)throw result.error;
+      if(!result.data||result.data.length===0)throw new Error("This event could not be updated. Please check that you are signed in with the Organizer account that created it, then try again.");
+      if(result.data.length>1)throw new Error("More than one event matched this edit. Please contact support before publishing.");
+      eventId=result.data[0].id;
     }else{
       const result=await odSupabase.from("events").insert({...payload,organizer_id:odOrganizer.id}).select("id").single();
       if(result.error)throw result.error;eventId=result.data.id;
