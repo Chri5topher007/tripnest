@@ -180,24 +180,34 @@ async function odLoadBookings(){
   root.innerHTML='<div class="od-empty">Loading bookings…</div>';
   const {data,error}=await odSupabase.from("bookings").select("id,event_id,booking_reference,attendee_count,booking_status,created_at,event:events!inner(id,title,location,start_date,end_date,organizer_id),tickets(id,attendee_name,attendee_age,pickup_point,transport_mode,checked_in_at)").eq("event.organizer_id",odOrganizer.id).order("created_at",{ascending:false});
   if(error){root.innerHTML='<div class="od-empty">Could not load bookings: '+odEscape(error.message)+'</div>';return;}
-  const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"";
+  const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"",eventSelect=$("odBookingEvent");
   const ownEventIds=new Set(odEvents.map(ev=>ev.id));
   const ownBookings=bookingRows.filter(b=>ownEventIds.has(b.event_id));
-  const totalGuests=ownBookings.reduce((sum,b)=>sum+(b.tickets?.length||Number(b.attendee_count)||0),0);
-  const checkedInGuests=ownBookings.reduce((sum,b)=>sum+(b.tickets||[]).filter(t=>!!t.checked_in_at).length,0);
+  const previousEvent=eventSelect?.value||"";
+  if(eventSelect){
+    const options=['<option value="">All my trips &amp; events</option>'].concat(odEvents.slice().sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(ev=>'<option value="'+odEscape(ev.id)+'">'+odEscape(ev.title||"Untitled event")+' — '+odEscape(ev.location||"")+'</option>'));
+    eventSelect.innerHTML=options.join("");
+    if(odEvents.some(ev=>ev.id===previousEvent))eventSelect.value=previousEvent;
+  }
+  const selectedEvent=eventSelect?.value||"";
+  const summaryBookings=selectedEvent?ownBookings.filter(b=>b.event_id===selectedEvent):ownBookings;
+  const totalGuests=summaryBookings.reduce((sum,b)=>sum+(b.tickets?.length||Number(b.attendee_count)||0),0);
+  const checkedInGuests=summaryBookings.reduce((sum,b)=>sum+(b.tickets||[]).filter(t=>!!t.checked_in_at).length,0);
   const pendingGuests=Math.max(0,totalGuests-checkedInGuests);
-  if($("odTotalBookings"))$("odTotalBookings").textContent=ownBookings.length;
+  if($("odTotalBookings"))$("odTotalBookings").textContent=summaryBookings.length;
+  if($("odTotalGuests"))$("odTotalGuests").textContent=totalGuests;
   if($("odTotalCheckedIn"))$("odTotalCheckedIn").textContent=checkedInGuests;
   if($("odTotalPending"))$("odTotalPending").textContent=pendingGuests;
+  const visibleEvents=selectedEvent?odEvents.filter(ev=>ev.id===selectedEvent):odEvents;
   const grouped=new Map();
-  for(const ev of odEvents){
+  for(const ev of visibleEvents){
     const start=odDateOnly(ev.start_date),end=odDateOnly(ev.end_date)||start;
     if(selectedDate&&(selectedDate<start||selectedDate>end))continue;
     const rows=bookingRows.filter(b=>b.event_id===ev.id);
     grouped.set(ev.id,{event:ev,bookings:rows});
   }
   if(!grouped.size){
-    root.innerHTML='<div class="od-empty">'+(selectedDate?"No trips or events found for "+odEscape(odFormatDate(selectedDate))+".":"No trips or events found.")+'</div>';return;
+    root.innerHTML='<div class="od-empty">'+(selectedEvent?"No bookings or events found for this selection.":selectedDate?"No trips or events found for "+odEscape(odFormatDate(selectedDate))+".":"No trips or events found.")+'</div>';return;
   }
   const dateGroups=new Map();
   for(const item of grouped.values()){
@@ -217,7 +227,7 @@ async function odLoadBookings(){
           const tickets=(b.tickets||[]).map(t=>'<div class="od-booking-attendee '+(t.checked_in_at?'is-checked-in':'is-pending')+'"><strong>'+odEscape(t.attendee_name||"Attendee")+'</strong><span class="od-attendee-status '+(t.checked_in_at?'status-checked-in':'status-pending')+'">'+(t.checked_in_at?'✓ Checked In':'● Pending Check-in')+'</span>'+(t.attendee_age!=null?'<span>Age: '+odEscape(t.attendee_age)+'</span>':'')+(t.pickup_point?'<span>Pickup point: '+odEscape(t.pickup_point)+'</span>':'')+(t.transport_mode?'<span>Travel: '+odEscape(t.transport_mode)+'</span>':'')+'<span>Booking reference: '+odEscape(b.booking_reference||"")+'</span></div>').join("");
           return tickets||'<div class="od-booking-attendee">Booking '+odEscape(b.booking_reference||"")+' · '+odEscape(b.attendee_count||0)+' attendee(s)</div>';
         }).join("");
-        return '<details class="od-booking-event"><summary><span><strong>'+odEscape(event.title||"Trip / Event")+'</strong><small>'+odEscape(event.location||"")+' · '+odEscape(odFormatDate(event.start_date))+'</small></span><span class="od-booking-count">'+count+' booked · '+checkedCount+' checked in · '+pendingCount+' pending <span aria-hidden="true">＋</span></span></summary><div class="od-booking-event-body">'+(bookings.length?guests:'<p class="od-empty">No bookings for this trip yet.</p>')+'</div></details>';
+        return '<details class="od-booking-event"><summary><span><strong>'+odEscape(event.title||"Trip / Event")+'</strong><small>'+odEscape(event.location||"")+' · '+odEscape(odFormatDate(event.start_date))+'</small></span><span class="od-booking-count">'+count+' guests · '+checkedCount+' checked in · '+pendingCount+' pending <span aria-hidden="true">＋</span></span></summary><div class="od-booking-event-body">'+(bookings.length?guests:'<p class="od-empty">No bookings for this trip yet.</p>')+'</div></details>';
       }).join("")+'</section>';
   }).join("");
 }
