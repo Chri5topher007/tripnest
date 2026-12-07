@@ -7,7 +7,7 @@
   <title>Organizer Dashboard — TripNest</title>
   <link rel="stylesheet" href="/styles.css?v=4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/organizer-dashboard.css?v=7">
+  <link rel="stylesheet" href="/organizer-dashboard.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +20,7 @@
     </section>
     <div id="odNotice" class="od-notice" role="status">Checking your account…</div>
     <section id="odApp" hidden>
-      <section id="odOverview" class="od-overview" aria-label="Booking overview"><article class="od-stat"><span>Total bookings</span><strong id="odTotalBookings">0</strong></article><article class="od-stat"><span>Guests checked in</span><strong id="odTotalCheckedIn">0</strong></article><article class="od-stat"><span>Pending check-in</span><strong id="odTotalPending">0</strong></article></section>
+      <section id="odOverview" class="od-overview" aria-label="Booking overview"><article class="od-stat"><span>Total bookings</span><strong id="odTotalBookings">0</strong></article><article class="od-stat"><span>Total guests</span><strong id="odTotalGuests">0</strong></article><article class="od-stat"><span>Guests checked in</span><strong id="odTotalCheckedIn">0</strong></article><article class="od-stat"><span>Pending check-in</span><strong id="odTotalPending">0</strong></article></section>
       <div class="od-tabs"><button class="od-tab active" id="odListTab" type="button">My Events</button><button class="od-tab" id="odFormTab" type="button">Create / Edit</button></div>
 
       <section class="od-scanner-panel" aria-labelledby="odScannerTitle">
@@ -37,7 +37,7 @@
         <div class="od-list-heading"><h2>My Events</h2><button class="button secondary" id="odRefresh" type="button">Refresh</button></div>
         <div id="odEvents" class="od-events"></div><section class="od-bookings-section">
           <div class="od-list-heading"><div><h2>Bookings &amp; Attendees</h2><p class="od-help">Choose a date, then open a trip to see its guest list.</p></div><button class="button secondary" id="odBookingsRefresh" type="button">Refresh bookings</button></div>
-          <div class="od-booking-filter"><label for="odBookingDate">Filter by trip date</label><input id="odBookingDate" type="date"><button class="button secondary" id="odBookingDateClear" type="button">Show all dates</button></div>
+          <div class="od-booking-filter"><label for="odBookingEvent">Filter by trip / event</label><select id="odBookingEvent"><option value="">All my trips &amp; events</option></select><label for="odBookingDate">Filter by trip date</label><input id="odBookingDate" type="date"><button class="button secondary" id="odBookingDateClear" type="button">Show all dates</button></div>
           <div id="odBookings" class="od-bookings-list"><div class="od-empty">Loading bookings…</div></div>
         </section>
       </section>
@@ -86,6 +86,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=12"></script>
+  <script src="/organizer-dashboard.js?v=13"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=8").catch(console.error);}</script></body>
 </html>
