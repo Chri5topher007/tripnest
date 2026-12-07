@@ -45,3 +45,10 @@
 .od-stat strong{font-size:30px;line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
 .od-booking-count{max-width:100%;text-align:right;line-height:1.5}
 @media(max-width:650px){.od-overview{grid-template-columns:1fr;gap:9px}.od-stat{padding:14px 16px}.od-stat strong{font-size:26px}.od-booking-count{text-align:left}}
+
+/* Clear per-attendee check-in status, including on mobile */
+.od-booking-attendee.is-checked-in{background:#edf8f0;border:1px solid #b9e2c4;border-left:4px solid #21834b}
+.od-booking-attendee.is-pending{background:#fff8e9;border:1px solid #f0dfb5;border-left:4px solid #d39a22}
+.od-attendee-status{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.01em}
+.od-attendee-status.status-checked-in{background:#d6f0dd;color:#176b39}
+.od-attendee-status.status-pending{background:#ffedc2;color:#885900}
