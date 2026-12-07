@@ -104,13 +104,15 @@ function odResetForm(){
   $("odFormTitle").textContent="Create a new trip or event";
 }
 function odLines(value){return [...new Set(value.split("\n").map(x=>x.trim()).filter(Boolean))];}
-function odDateOnly(value){if(!value)return "";const raw=String(value).trim();const m=raw.match(/^(\d{4}-\d{2}-\d{2})/);if(m){const d=new Date(m[1]+"T00:00:00Z");return Number.isNaN(d.getTime())?"":m[1];}const d=new Date(raw);if(Number.isNaN(d.getTime()))return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function odDateOnly(value){if(value==null||String(value).trim()==="")return "";const raw=String(value).trim();const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);if(m){const y=Number(m[1]),mo=Number(m[2]),day=Number(m[3]);const check=new Date(Date.UTC(y,mo-1,day));if(check.getUTCFullYear()!==y||check.getUTCMonth()!==mo-1||check.getUTCDate()!==day)return "";return m[1]+"-"+m[2]+"-"+m[3];}const d=new Date(raw);if(Number.isNaN(d.getTime()))return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function odValidateEventDates(startValue,endValue){const start=odDateOnly(startValue),end=odDateOnly(endValue);if(!start)throw new Error("Please choose a valid start date.");if(endValue&&!end)throw new Error("The end date is invalid. Please select it again.");if(end&&end<start)throw new Error("End date cannot be earlier than start date.");return {start,end};}
 function odReadForm(){
   const title=$("odTitle").value.trim(),location=$("odLocation").value.trim();
-  const startDate=odDateOnly($("odStart").value),endDate=odDateOnly($("odEnd").value);
-  if(!title||!location||!startDate)throw new Error("Please enter the title, location and a valid start date.");
-  if(Number($("odPrice").value)<0)throw new Error("Ticket price cannot be negative.");
-  if(endDate&&endDate<startDate)throw new Error("End date cannot be earlier than start date.");
+  const rawStart=$("odStart").value,rawEnd=$("odEnd").value;
+  const {start:startDate,end:endDate}=odValidateEventDates(rawStart,rawEnd);
+  if(!title||!location)throw new Error("Please enter the title and location.");
+  if(!Number.isFinite(Number($("odPrice").value))||Number($("odPrice").value)<0)throw new Error("Please enter a valid ticket price (zero or more).");
+  if($("odCapacity").value&&(!Number.isInteger(Number($("odCapacity").value))||Number($("odCapacity").value)<1))throw new Error("Available seats must be a whole number greater than zero.");
   const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:startDate,end_date:endDate||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,booking_closed:$("odBookingClosed").checked,poster_url:$("odPoster").value.trim()||null,pickup_points:odLines($("odPickupPoints").value),transport_options:odLines($("odTransportOptions").value),collect_attendee_age:$("odCollectAge").checked,latitude:odLat,longitude:odLng};
   return data;
 }
@@ -263,9 +265,12 @@ async function odToggleBooking(id){
   else{odMessage(next?"Bookings closed.":"Bookings reopened.");await odLoadEvents();}
 }
 async function odPublishExisting(id){
+  const ev=odEvents.find(item=>item.id===id);if(!ev)return;
+  try{odValidateEventDates(ev.start_date,ev.end_date);if(!String(ev.title||"").trim()||!String(ev.location||"").trim())throw new Error("This event needs a title and location before it can be published.");}
+  catch(error){odMessage((error.message||"Please edit this event and correct its dates before publishing.")+" Open Edit, correct the date fields, save, then publish.",true);odEdit(id);return;}
   if(!confirm("Publish this event so visitors can see it?"))return;
-  const {error}=await odSupabase.from("events").update({status:"published"}).eq("id",id).eq("organizer_id",odOrganizer.id);
-  if(error)odMessage(error.message,true);else{odMessage("Event published.");await odLoadEvents();}
+  const {data,error}=await odSupabase.from("events").update({status:"published"}).eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
+  if(error)odMessage(error.message,true);else if(!data||data.length!==1)odMessage("The event was not published. Check that you are signed in with the Organizer account that created it.",true);else{odMessage("Event published.");await odLoadEvents();}
 }
 async function odDelete(id){
   if(!confirm("Delete this event? This cannot be undone."))return;
