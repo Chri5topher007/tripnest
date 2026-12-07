@@ -7,7 +7,7 @@
   <title>Organizer Dashboard — TripNest</title>
   <link rel="stylesheet" href="/styles.css?v=4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/organizer-dashboard.css?v=4">
+  <link rel="stylesheet" href="/organizer-dashboard.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -50,7 +50,7 @@
             <label>Title<input id="odTitle" maxlength="150" required placeholder="e.g. Munnar weekend trip"></label>
             <label class="od-wide">Description<textarea id="odDescription" rows="4" placeholder="Tell people what to expect"></textarea></label>
             <label>Category<input id="odCategory" placeholder="Adventure, music, tour…"></label>
-            <label>Location name<input id="odLocation" required placeholder="Search a place below or enter a name"></label>
+            <label>Location name<input id="odLocation" list="odLocationSuggestions" required placeholder="Start typing a city or place name" autocomplete="off"><datalist id="odLocationSuggestions"></datalist><small>Type at least 3 letters and choose the correct suggested place. Its map coordinates will be saved automatically.</small></label>
             <label>Start date<input id="odStart" type="date" required></label>
             <label>End date<input id="odEnd" type="date"></label>
             <label>Ticket price (₹)<input id="odPrice" type="number" min="0" step="0.01" value="0" required></label>
@@ -84,6 +84,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=7"></script>
+  <script src="/organizer-dashboard.js?v=8"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=7").catch(console.error);}</script></body>
 </html>
