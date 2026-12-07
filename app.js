@@ -45,7 +45,7 @@ function renderPublicEvents() {
     const location = escapePublicText(ev.location || "Location not specified");
     const category = escapePublicText(ev.category || "Experience");
     const price = Number(ev.ticket_price || 0);
-    const date = ev.start_date ? new Date(ev.start_date + "T00:00:00").toLocaleDateString(currentLang === "ml" ? "ml-IN" : "en-IN") : "";
+    const date = formatPublicDate(ev.start_date);
     const galleryPhotos = Array.isArray(ev.media_urls) ? ev.media_urls.filter(item => item && item.type !== "video" && typeof item.url === "string" && item.url.startsWith("http")).map(item => item.url) : [];
     const posterUrls = [...new Set([...(ev.poster_url && ev.poster_url.startsWith("http") ? [ev.poster_url] : []), ...galleryPhotos])];
     const poster = posterUrls.length ? posterUrls.map((url,i) => '<img class="public-event-poster" data-gallery-image="' + i + '" src="' + escapePublicText(url) + '" alt="' + title + '" loading="lazy" style="display:' + (i===0?"block":"none") + '" onerror="this.remove()">').join("") : '<span class="image-emoji">✦</span>';
@@ -68,7 +68,7 @@ function renderPublicEvents() {
   document.getElementById("noResults").hidden = filtered.length !== 0;
   if (!filtered.length && !publicEvents.length) cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "ഇപ്പോൾ പ്രസിദ്ധീകരിച്ച യാത്രകളോ പരിപാടികളോ ഇല്ല." : "No trips or events have been published yet.") + '</p>';
 }
-function escapePublicText(value) {
+function formatPublicDate(value) { if (!value) return ""; const raw=String(value).trim(); const match=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if(match){ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]); const check=new Date(Date.UTC(y,m-1,d)); if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return ""; return new Date(y,m-1,d).toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}); } const parsed=new Date(raw); return Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});}\nfunction escapePublicText(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 async function loadPublicEvents() {
