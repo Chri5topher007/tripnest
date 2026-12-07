@@ -70,7 +70,9 @@
           <div class="od-map-block">
             <h3>Choose location on map</h3>
             <p>Search for a place, then click the map to adjust the pin. The coordinates will be saved with your event.</p>
-            <div class="od-map-search"><input id="odPlaceSearch" type="search" placeholder="Search place or address"><button class="button secondary" id="odPlaceSearchButton" type="button">Search place</button></div>
+            <div class="od-map-search"><input id="odPlaceSearch" type="search" placeholder="Search any city, area or address"><button class="button secondary" id="odPlaceSearchButton" type="button">Search place</button></div>
+            <div class="od-map-search"><input id="odMapUrl" type="url" placeholder="Paste Google Maps location link here"><button class="button secondary" id="odMapUrlButton" type="button">Use map link</button></div>
+            <p class="od-small">You can also paste a Google Maps link. Then check the pin on the map and save the event.</p>
             <div id="odMap" aria-label="Map to select event location"></div>
             <div class="od-coordinates"><span>Latitude: <b id="odLatText">Not selected</b></span><span>Longitude: <b id="odLngText">Not selected</b></span></div>
           </div>
@@ -84,6 +86,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=9"></script>
+  <script src="/organizer-dashboard.js?v=10"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=8").catch(console.error);}</script></body>
 </html>
