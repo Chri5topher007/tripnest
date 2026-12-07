@@ -44,12 +44,14 @@ function odResetForm(){
   $("odFormTitle").textContent="Create a new trip or event";
 }
 function odLines(value){return [...new Set(value.split("\n").map(x=>x.trim()).filter(Boolean))];}
+function odDateOnly(value){if(!value)return "";const raw=String(value).trim();const m=raw.match(/^(\\d{4}-\\d{2}-\\d{2})/);if(m){const d=new Date(m[1]+"T00:00:00Z");return Number.isNaN(d.getTime())?"":m[1];}const d=new Date(raw);if(Number.isNaN(d.getTime()))return "";return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
 function odReadForm(){
   const title=$("odTitle").value.trim(),location=$("odLocation").value.trim();
-  if(!title||!location||!$("odStart").value)throw new Error("Please enter the title, location and start date.");
+  const startDate=odDateOnly($("odStart").value),endDate=odDateOnly($("odEnd").value);
+  if(!title||!location||!startDate)throw new Error("Please enter the title, location and a valid start date.");
   if(Number($("odPrice").value)<0)throw new Error("Ticket price cannot be negative.");
-  if($("odEnd").value&&$("odEnd").value<$("odStart").value)throw new Error("End date cannot be earlier than start date.");
-  const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:$("odStart").value,end_date:$("odEnd").value||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,poster_url:$("odPoster").value.trim()||null,pickup_points:odLines($("odPickupPoints").value),transport_options:odLines($("odTransportOptions").value),collect_attendee_age:$("odCollectAge").checked,latitude:odLat,longitude:odLng};
+  if(endDate&&endDate<startDate)throw new Error("End date cannot be earlier than start date.");
+  const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:startDate,end_date:endDate||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,poster_url:$("odPoster").value.trim()||null,pickup_points:odLines($("odPickupPoints").value),transport_options:odLines($("odTransportOptions").value),collect_attendee_age:$("odCollectAge").checked,latitude:odLat,longitude:odLng};
   return data;
 }
 async function odSave(status){
@@ -99,13 +101,13 @@ async function odLoadEvents(){
   if(!odEvents.length){$("odEvents").innerHTML='<div class="od-empty">You have not created any trips or events yet. Select “Create trip / event” to begin.</div>';}
   else $("odEvents").innerHTML=odEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
-    const date=ev.start_date?new Date(ev.start_date+"T00:00:00").toLocaleDateString():"Date not set";
+    const date=odFormatDate(ev.start_date);
     return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
   await odLoadBookings();
 }
 function odFormatDate(value){
-  return value?new Date(value+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}):"Date not set";
+  const day=odDateOnly(value);if(!day)return "Date not set";const parts=day.split("-").map(Number);const d=new Date(parts[0],parts[1]-1,parts[2]);return Number.isNaN(d.getTime())?"Date not set":d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
 }
 async function odLoadBookings(){
   const root=$("odBookings");if(!root)return;
@@ -115,7 +117,7 @@ async function odLoadBookings(){
   const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"";
   const grouped=new Map();
   for(const ev of odEvents){
-    const start=ev.start_date||"",end=ev.end_date||start;
+    const start=odDateOnly(ev.start_date),end=odDateOnly(ev.end_date)||start;
     if(selectedDate&&(selectedDate<start||selectedDate>end))continue;
     const rows=bookingRows.filter(b=>b.event_id===ev.id);
     grouped.set(ev.id,{event:ev,bookings:rows});
@@ -125,7 +127,7 @@ async function odLoadBookings(){
   }
   const dateGroups=new Map();
   for(const item of grouped.values()){
-    const date=item.event.start_date||"No date";
+    const date=odDateOnly(item.event.start_date)||"No date";
     if(!dateGroups.has(date))dateGroups.set(date,[]);
     dateGroups.get(date).push(item);
   }
@@ -153,7 +155,7 @@ function odEdit(id){
   const ev=odEvents.find(x=>x.id===id);if(!ev)return;
   $("odEventId").value=ev.id;$("odTitle").value=ev.title||"";
   $("odDescription").value=ev.description||"";$("odCategory").value=ev.category||"";$("odLocation").value=ev.location||"";
-  $("odStart").value=ev.start_date||"";$("odEnd").value=ev.end_date||"";$("odPrice").value=ev.ticket_price??0;
+  $("odStart").value=odDateOnly(ev.start_date);$("odEnd").value=odDateOnly(ev.end_date);$("odPrice").value=ev.ticket_price??0;
   $("odCapacity").value=ev.capacity??"";$("odPoster").value=ev.poster_url||"";$("odKind").value=ev.kind||"event";$("odImageUrls").value="";$("odVideoUrls").value="";odCurrentMedia=Array.isArray(ev.media_urls)?ev.media_urls:[];odRenderMediaPreview();$("odPickupPoints").value=Array.isArray(ev.pickup_points)?ev.pickup_points.join("\n"):"";$("odTransportOptions").value=Array.isArray(ev.transport_options)?ev.transport_options.join("\n"):"";$("odCollectAge").checked=ev.collect_attendee_age!==false;
   $("odFormTitle").textContent="Edit trip / event";
   odShowPanel("form");odInitMap();
