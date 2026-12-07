@@ -17,3 +17,9 @@
 .attendee-field input,.attendee-field select{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:13px;background:#fff}
 .add-attendee-button{width:100%;margin-top:8px}
 .remove-attendee-button{border:0;background:transparent;color:#b42318;font:inherit;font-size:11px;cursor:pointer}
+
+.detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0 26px}
+.detail-gallery[hidden]{display:none}
+.detail-gallery-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f5f7f4}
+.detail-gallery-item img,.detail-gallery-item video{display:block;width:100%;max-height:360px;aspect-ratio:16/10;object-fit:cover}
+.detail-gallery-item a{display:block;padding:8px 12px;font-size:12px;color:var(--green2)}
