@@ -57,3 +57,19 @@ body.tn-modal-open{overflow:hidden}
 .float-bottom{right:18px;bottom:25px}
 @media(max-width:800px){.hero-showcase{height:290px}.float-top{top:65px;right:12px}.float-bottom{right:12px;bottom:16px}.showcase-caption{left:18px;bottom:20px}.showcase-top{left:18px;top:16px}}
 @media(max-width:520px){.hero-showcase{height:245px}.showcase-float{padding:9px 10px}.showcase-float>span{width:26px;height:26px}.showcase-float b{font-size:10px}.showcase-float small{font-size:8px}.float-bottom{bottom:12px}.showcase-caption{max-width:58%}.showcase-caption strong{font-size:20px}.showcase-caption>span:last-child{font-size:9px}}
+
+/* Kerala scenic photo hero */
+.hero-showcase{
+  background-image:linear-gradient(180deg,rgba(12,45,39,.08) 0%,rgba(10,38,33,.08) 42%,rgba(8,34,29,.72) 100%),url('/assets/hero-kerala.jpg');
+  background-size:cover;
+  background-position:center;
+}
+.showcase-scenery{display:none}
+.showcase-glow{background:linear-gradient(90deg,rgba(9,40,34,.10),transparent 70%)}
+.showcase-top{color:#fff;text-shadow:0 2px 8px #173b35a6}
+.showcase-mark{background:#ffffffdf}
+.showcase-caption{bottom:25px}
+@media(max-width:520px){
+ .hero-showcase{background-position:center}
+ .showcase-caption{max-width:62%}
+}
