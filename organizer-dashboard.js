@@ -51,7 +51,7 @@ function odReadForm(){
   if(!title||!location||!startDate)throw new Error("Please enter the title, location and a valid start date.");
   if(Number($("odPrice").value)<0)throw new Error("Ticket price cannot be negative.");
   if(endDate&&endDate<startDate)throw new Error("End date cannot be earlier than start date.");
-  const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:startDate,end_date:endDate||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,poster_url:$("odPoster").value.trim()||null,pickup_points:odLines($("odPickupPoints").value),transport_options:odLines($("odTransportOptions").value),collect_attendee_age:$("odCollectAge").checked,latitude:odLat,longitude:odLng};
+  const data={kind:$("odKind").value,title,description:$("odDescription").value.trim(),category:$("odCategory").value.trim()||null,location,start_date:startDate,end_date:endDate||null,ticket_price:Number($("odPrice").value),capacity:$("odCapacity").value?Number($("odCapacity").value):null,booking_closed:$("odBookingClosed").checked,poster_url:$("odPoster").value.trim()||null,pickup_points:odLines($("odPickupPoints").value),transport_options:odLines($("odTransportOptions").value),collect_attendee_age:$("odCollectAge").checked,latitude:odLat,longitude:odLng};
   return data;
 }
 async function odSave(status){
