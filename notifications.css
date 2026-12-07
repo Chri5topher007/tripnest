@@ -1,0 +1,16 @@
+.tn-notifications{margin:22px 0 28px;padding:18px 20px;border:1px solid var(--line,#dfe7df);border-radius:16px;background:#fff;box-shadow:0 8px 24px #1c3c2c08}
+.tn-notification-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tn-notification-heading>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tn-notification-heading h2{margin:0;color:var(--green,#174b38);font-size:20px}
+.tn-notification-count{font-size:12px;font-weight:800;color:#176b39;background:#e5f4e9;padding:5px 9px;border-radius:20px}
+.tn-notification-status{margin:12px 0 0;color:#718078;font-size:13px;line-height:1.5}
+.tn-notification-list{display:grid;gap:9px;margin-top:13px}
+.tn-notification-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 14px;border:1px solid #e5ece6;border-radius:11px;background:#f8faf8}
+.tn-notification-item.is-unread{background:#f0f7f1;border-left:4px solid #2c8052}
+.tn-notification-copy{min-width:0;display:grid;gap:4px}
+.tn-notification-copy strong{font-size:14px;color:#29483a}
+.tn-notification-copy p{margin:0;font-size:13px;color:#52635a;line-height:1.5;overflow-wrap:anywhere}
+.tn-notification-copy small{font-size:11px;color:#87938c}
+.tn-notification-read{flex-shrink:0;border:0;border-radius:8px;padding:8px 10px;background:#e5eee7;color:#245a3e;font-size:12px;font-weight:750;cursor:pointer}
+.tn-notification-read:disabled{opacity:.6}
+@media(max-width:520px){.tn-notifications{padding:15px}.tn-notification-item{align-items:flex-start;flex-direction:column}.tn-notification-read{align-self:flex-start}}
