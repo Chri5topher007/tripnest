@@ -66,3 +66,29 @@ body{background-color:#f8faf7;background-image:linear-gradient(rgba(250,252,249,
 body{background:#f7faf6!important;background-image:radial-gradient(ellipse at 12% 18%,rgba(192,220,199,.34),transparent 38%),radial-gradient(ellipse at 88% 62%,rgba(211,229,216,.38),transparent 42%)!important;background-attachment:scroll!important}
 .hero{background:linear-gradient(115deg,#f7f5ef 0%,#edf4ed 100%)!important}
 .hero-text-panel{background:linear-gradient(145deg,#e5eee7,#cbded2 55%,#a9c7b8)!important}
+
+/* TripNest: visible but subtle travel photography across the page */
+body{
+  background:#f5f8f4!important;
+  background-image:linear-gradient(rgba(248,251,247,.80),rgba(248,251,247,.86)),url("https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2200&q=85")!important;
+  background-position:center,center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+.topbar{background:rgba(255,255,255,.84)!important;backdrop-filter:blur(16px)}
+.hero{
+  background:linear-gradient(90deg,rgba(247,249,244,.88),rgba(239,246,239,.68)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=85") center/cover!important;
+  border-radius:0 0 30px 30px;
+}
+.hero-text-panel{
+  background:linear-gradient(135deg,rgba(228,240,231,.76),rgba(198,220,205,.68)),url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85") center/cover!important;
+  border:1px solid rgba(255,255,255,.78);
+}
+.search-panel{background:rgba(255,255,255,.90)!important;backdrop-filter:blur(14px)}
+.section{background:rgba(255,255,255,.48)!important}
+.steps-section{background:rgba(233,242,233,.76)!important;backdrop-filter:blur(10px)}
+.organizer-banner{
+  background:linear-gradient(100deg,rgba(18,59,53,.92),rgba(40,91,72,.78)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85") center/cover!important;
+}
+@media(max-width:800px){body{background-attachment:scroll!important}}
