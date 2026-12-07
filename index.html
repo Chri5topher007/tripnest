@@ -8,7 +8,7 @@
   <title>TripNest — Trips & Events</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icon-192.png">
-  <link rel="stylesheet" href="/styles.css?v=20">
+  <link rel="stylesheet" href="/styles.css?v=21">
 </head>
 <body>
   <header class="topbar">
@@ -46,6 +46,7 @@
     </section>
     <section class="search-panel" id="explore">
       <div><label for="searchText" data-en="What are you looking for?" data-ml="നിങ്ങൾ എന്താണ് അന്വേഷിക്കുന്നത്?">What are you looking for?</label><input id="searchText" type="search" placeholder="Try Munnar, trekking, music..." data-en-placeholder="Try Munnar, trekking, music..." data-ml-placeholder="മുന്നാർ, ട്രെക്കിംഗ്, സംഗീതം..."></div>
+      <div><label for="locationText" data-en="Location" data-ml="സ്ഥലം">Location</label><input id="locationText" type="search" list="locationSuggestions" placeholder="City or destination (e.g. Mumbai)" data-en-placeholder="City or destination (e.g. Mumbai)" data-ml-placeholder="നഗരം അല്ലെങ്കിൽ സ്ഥലം (ഉദാ. മൂന്നാർ)" autocomplete="off"><datalist id="locationSuggestions"></datalist></div>
       <div><label for="typeSelect" data-en="Price" data-ml="ടിക്കറ്റ് നിരക്ക്">Price</label><select id="typeSelect"><option value="all" data-en="All experiences" data-ml="എല്ലാ അനുഭവങ്ങളും">All experiences</option><option value="free" data-en="Free" data-ml="സൗജന്യം">Free</option><option value="paid" data-en="Paid" data-ml="പണമടച്ച്">Paid</option></select></div>
       <button class="button primary search-button" id="searchButton" type="button" data-en="Search" data-ml="തിരയുക">Search</button>
     </section>
@@ -63,6 +64,6 @@
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">T</span><span>TripNest</span></a><p data-en="Discover more. Go together. Make memories." data-ml="കൂടുതൽ കണ്ടെത്തൂ. ഒരുമിച്ച് യാത്ര ചെയ്യൂ. ഓർമ്മകൾ സൃഷ്ടിക്കൂ.">Discover more. Go together. Make memories.</p><small>© 2026 TripNest · <span data-en="Demo version" data-ml="ഡെമോ പതിപ്പ്">Demo version</span></small></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/app.js?v=13"></script>
+  <script src="/app.js?v=14"></script>
 </body>
 </html>
