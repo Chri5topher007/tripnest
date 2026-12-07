@@ -358,6 +358,7 @@ $("odListTab").addEventListener("click",()=>odShowPanel("list"));
 $("odFormTab").addEventListener("click",()=>{odShowPanel("form");odInitMap();odInitLocationAutocomplete();setTimeout(()=>odMap&&odMap.invalidateSize(),100);});
 $("odRefresh").addEventListener("click",odLoadEvents);
 if($("odBookingsRefresh"))$("odBookingsRefresh").addEventListener("click",odLoadBookings);
+if($("odBookingEvent"))$("odBookingEvent").addEventListener("change",odLoadBookings);
 if($("odBookingDate"))$("odBookingDate").addEventListener("change",odLoadBookings);
 if($("odBookingDateClear"))$("odBookingDateClear").addEventListener("click",()=>{$("odBookingDate").value="";odLoadBookings();});
 if($("odMediaPreview"))$("odMediaPreview").addEventListener("click",e=>{const btn=e.target.closest("[data-remove-media]");if(btn){odCurrentMedia.splice(Number(btn.dataset.removeMedia),1);odRenderMediaPreview();}});
