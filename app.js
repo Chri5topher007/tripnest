@@ -25,7 +25,10 @@ if (langToggle) langToggle.addEventListener("click", () => setLanguage(currentLa
 
 let publicEvents = [];
 const searchButton = document.getElementById("searchButton");
+let publicCardTimers = [];
 function renderPublicEvents() {
+  publicCardTimers.forEach(timer => clearInterval(timer));
+  publicCardTimers = [];
   const term = document.getElementById("searchText").value.trim().toLowerCase();
   const priceFilter = document.getElementById("typeSelect").value;
   const filtered = publicEvents.filter(ev => {
@@ -43,12 +46,25 @@ function renderPublicEvents() {
     const category = escapePublicText(ev.category || "Experience");
     const price = Number(ev.ticket_price || 0);
     const date = ev.start_date ? new Date(ev.start_date + "T00:00:00").toLocaleDateString(currentLang === "ml" ? "ml-IN" : "en-IN") : "";
-    const galleryPhoto = Array.isArray(ev.media_urls) ? ev.media_urls.find(item => item && item.type !== "video" && typeof item.url === "string" && item.url.startsWith("http")) : null;
-    const posterUrl = (ev.poster_url && ev.poster_url.startsWith("http")) ? ev.poster_url : (galleryPhoto ? galleryPhoto.url : "");
-    const poster = posterUrl ? '<img class="public-event-poster" src="' + escapePublicText(posterUrl) + '" alt="' + title + '" loading="lazy" onerror="this.remove()">' : '<span class="image-emoji">✦</span>';
+    const galleryPhotos = Array.isArray(ev.media_urls) ? ev.media_urls.filter(item => item && item.type !== "video" && typeof item.url === "string" && item.url.startsWith("http")).map(item => item.url) : [];
+    const posterUrls = [...new Set([...(ev.poster_url && ev.poster_url.startsWith("http") ? [ev.poster_url] : []), ...galleryPhotos])];
+    const poster = posterUrls.length ? posterUrls.map((url,i) => '<img class="public-event-poster" data-gallery-image="' + i + '" src="' + escapePublicText(url) + '" alt="' + title + '" loading="lazy" style="display:' + (i===0?"block":"none") + '" onerror="this.remove()">').join("") : '<span class="image-emoji">✦</span>';
     const mapLink = ev.latitude != null && ev.longitude != null ? '<a class="public-map-link" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ev.latitude + "," + ev.longitude) + '" target="_blank" rel="noopener">Directions ↗</a>' : "";
     return '<article class="experience-card"><div class="card-image public-event-image"><span class="tag">' + category + '</span>' + poster + '</div><div class="card-content"><p class="location">' + location + (date ? ' · ' + escapePublicText(date) : '') + '</p><h3>' + title + '</h3><p>' + description + '</p><div class="card-bottom"><b>' + (price > 0 ? '₹' + price.toLocaleString("en-IN") : (currentLang === "ml" ? "സൗജന്യം" : "Free")) + '</b><span>' + (currentLang === "ml" ? "പ്രസിദ്ധീകരിച്ചത്" : "Published") + '</span></div>' + mapLink + '<a class="button primary public-details-link" href="/event.html?id=' + encodeURIComponent(ev.id) + '">' + (currentLang === "ml" ? "വിശദാംശങ്ങൾ കാണുക" : "View details") + '</a></div></article>';
   }).join("");
+  cards.querySelectorAll(".public-event-image").forEach(imageBox => {
+    const slides = [...imageBox.querySelectorAll("[data-gallery-image]")];
+    if (slides.length > 1) {
+      let active = 0;
+      const timer = window.setInterval(() => {
+        if (!imageBox.isConnected) { window.clearInterval(timer); return; }
+        slides[active].style.display = "none";
+        active = (active + 1) % slides.length;
+        slides[active].style.display = "block";
+      }, 3000);
+      publicCardTimers.push(timer);
+    }
+  });
   document.getElementById("noResults").hidden = filtered.length !== 0;
   if (!filtered.length && !publicEvents.length) cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "ഇപ്പോൾ പ്രസിദ്ധീകരിച്ച യാത്രകളോ പരിപാടികളോ ഇല്ല." : "No trips or events have been published yet.") + '</p>';
 }
