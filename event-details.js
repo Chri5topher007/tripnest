@@ -6,7 +6,32 @@ const detailText={en:{missing:"This experience could not be found or is no longe
 const detailEl=id=>document.getElementById(id);
 function detailDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString(detailLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}):(detailLang==="ml"?"നൽകിയിട്ടില്ല":"Not specified");}
 function setDetailLanguage(lang){detailLang=lang;document.documentElement.lang=lang;document.querySelectorAll("[data-en][data-ml]").forEach(el=>el.textContent=lang==="ml"?el.dataset.ml:el.dataset.en);detailEl("detailLangToggle").textContent=lang==="ml"?"English":"മലയാളം";if(window.currentDetailEvent)renderDetail(window.currentDetailEvent,window.currentDetailOrganizer);if(window.currentDetailEvent)renderAttendeeForm();}
-function renderDetail(ev,org){window.currentDetailEvent=ev;window.currentDetailOrganizer=org;detailEl("detailCategory").textContent=ev.category||(detailLang==="ml"?"അനുഭവം":"Experience");detailEl("detailTitle").textContent=ev.title||"TripNest Experience";detailEl("detailLocation").textContent="📍 "+(ev.location||"");detailEl("detailDescription").textContent=ev.description||(detailLang==="ml"?"കൂടുതൽ വിവരങ്ങൾ ലഭ്യമല്ല.":"No description provided.");detailEl("detailPrice").textContent=Number(ev.ticket_price||0)>0?"₹"+Number(ev.ticket_price).toLocaleString("en-IN"):detailText[detailLang].free;detailEl("detailStart").textContent=detailDate(ev.start_date);detailEl("detailEnd").textContent=detailDate(ev.end_date);detailEl("detailCapacity").textContent=ev.capacity==null?detailText[detailLang].seats:String(ev.capacity);detailEl("detailOrganizerName").textContent=org?.organization_name||"TripNest Organizer";detailEl("detailOrganizerDescription").textContent=org?.description||detailText[detailLang].organizer;const hero=document.querySelector(".detail-hero"),p=detailEl("detailPoster"),f=detailEl("detailPosterFallback");if(ev.poster_url&&/^https?:\/\//i.test(ev.poster_url)){if(hero)hero.hidden=false;p.src=ev.poster_url;p.style.display="block";f.style.display="none";}else{p.removeAttribute("src");p.style.display="none";f.style.display="none";if(hero)hero.hidden=true;}if(ev.latitude!=null&&ev.longitude!=null){detailEl("detailDirections").href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ev.latitude+","+ev.longitude);detailEl("detailDirections").hidden=false;}else detailEl("detailDirections").hidden=true;}
+function renderTripOptions(ev){
+ const copy=document.querySelector(".detail-copy");
+ const anchor=detailEl("detailDescription");
+ if(!copy||!anchor)return;
+ let section=detailEl("detailTripOptions");
+ if(!section){section=document.createElement("section");section.id="detailTripOptions";section.className="detail-trip-options";anchor.insertAdjacentElement("afterend",section);}
+ section.replaceChildren();
+ const points=Array.isArray(ev.pickup_points)?ev.pickup_points.filter(v=>typeof v==="string"&&v.trim()):[];
+ const modes=Array.isArray(ev.transport_options)?ev.transport_options.filter(v=>typeof v==="string"&&v.trim()):[];
+ if(!points.length&&!modes.length){section.hidden=true;return;}
+ section.hidden=false;
+ const heading=document.createElement("h2");
+ heading.textContent=detailLang==="ml"?"യാത്രാ സൗകര്യങ്ങൾ":"Travel arrangements";
+ section.append(heading);
+ const addGroup=(title,items,icon)=>{
+  if(!items.length)return;
+  const group=document.createElement("div");group.className="detail-option-group";
+  const label=document.createElement("strong");label.textContent=icon+" "+title;group.append(label);
+  const list=document.createElement("ul");list.className="detail-option-list";
+  items.forEach(value=>{const li=document.createElement("li");li.textContent=value;list.append(li);});
+  group.append(list);section.append(group);
+ };
+ addGroup(detailLang==="ml"?"പിക്കപ്പ് പോയിന്റുകൾ":"Pickup points",points,"📍");
+ addGroup(detailLang==="ml"?"യാത്രാ മാർഗങ്ങൾ":"Transport options",modes,"🚌");
+}
+function renderDetail(ev,org){window.currentDetailEvent=ev;window.currentDetailOrganizer=org;detailEl("detailCategory").textContent=ev.category||(detailLang==="ml"?"അനുഭവം":"Experience");detailEl("detailTitle").textContent=ev.title||"TripNest Experience";detailEl("detailLocation").textContent="📍 "+(ev.location||"");renderTripOptions(ev);detailEl("detailDescription").textContent=ev.description||(detailLang==="ml"?"കൂടുതൽ വിവരങ്ങൾ ലഭ്യമല്ല.":"No description provided.");detailEl("detailPrice").textContent=Number(ev.ticket_price||0)>0?"₹"+Number(ev.ticket_price).toLocaleString("en-IN"):detailText[detailLang].free;detailEl("detailStart").textContent=detailDate(ev.start_date);detailEl("detailEnd").textContent=detailDate(ev.end_date);detailEl("detailCapacity").textContent=ev.capacity==null?detailText[detailLang].seats:String(ev.capacity);detailEl("detailOrganizerName").textContent=org?.organization_name||"TripNest Organizer";detailEl("detailOrganizerDescription").textContent=org?.description||detailText[detailLang].organizer;const hero=document.querySelector(".detail-hero"),p=detailEl("detailPoster"),f=detailEl("detailPosterFallback");if(ev.poster_url&&/^https?:\/\//i.test(ev.poster_url)){if(hero)hero.hidden=false;p.src=ev.poster_url;p.style.display="block";f.style.display="none";}else{p.removeAttribute("src");p.style.display="none";f.style.display="none";if(hero)hero.hidden=true;}if(ev.latitude!=null&&ev.longitude!=null){detailEl("detailDirections").href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(ev.latitude+","+ev.longitude);detailEl("detailDirections").hidden=false;}else detailEl("detailDirections").hidden=true;}
 
 async function detailRefreshAvailability(){
  const id=new URLSearchParams(location.search).get("id");
