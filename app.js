@@ -35,8 +35,9 @@ function renderPublicEvents() {
   const filtered = publicEvents.filter(ev => {
     const haystack = [ev.title, ev.description, ev.location, ev.category].join(" ").toLowerCase();
     const matchesTerm = !term || haystack.includes(term);
-    const eventLocation = String(ev.location || "").toLowerCase();
-    const matchesLocation = !locationTerm || eventLocation.includes(locationTerm) || locationTerm.split(",").some(part => part.trim().length > 2 && eventLocation.includes(part.trim()));
+    const eventLocation = String(ev.location || "").toLocaleLowerCase();
+    const locationWords = eventLocation.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const matchesLocation = !locationTerm || eventLocation.includes(locationTerm) || locationWords.some(word => word.startsWith(locationTerm));
     const price = Number(ev.ticket_price || 0);
     const matchesPrice = priceFilter === "all" || (priceFilter === "free" && price === 0) || (priceFilter === "paid" && price > 0);
     return matchesTerm && matchesLocation && matchesPrice;
@@ -98,7 +99,12 @@ function updateHomeLocationSuggestions() {
   if (!locationSuggestions) return;
   const query = (locationText?.value || "").trim().toLocaleLowerCase();
   const values = [...new Set(publicEvents.map(x => String(x.location || "").trim()).filter(Boolean))]
-    .filter(value => !query || value.toLocaleLowerCase().split(/[,،]/).some(part => part.trim().startsWith(query)))
+    .filter(value => {
+      if (!query) return true;
+      const normalized = value.toLocaleLowerCase();
+      const words = normalized.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      return normalized.includes(query) || words.some(word => word.startsWith(query));
+    })
     .slice(0, 12);
   locationSuggestions.innerHTML = values.map(value => '<option value="' + escapePublicText(value) + '"></option>').join("");
 }
