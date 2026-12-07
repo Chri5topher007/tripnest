@@ -107,7 +107,7 @@ async function odLoadEvents(){
   else $("odEvents").innerHTML=odEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
     const date=odFormatDate(ev.start_date);
-    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
+    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":"")+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
   await odLoadBookings();
 }
@@ -167,10 +167,19 @@ function odEdit(id){
   $("odEventId").value=ev.id;$("odTitle").value=ev.title||"";
   $("odDescription").value=ev.description||"";$("odCategory").value=ev.category||"";$("odLocation").value=ev.location||"";
   $("odStart").value=odDateOnly(ev.start_date);$("odEnd").value=odDateOnly(ev.end_date);$("odPrice").value=ev.ticket_price??0;
-  $("odCapacity").value=ev.capacity??"";$("odPoster").value=ev.poster_url||"";$("odKind").value=ev.kind||"event";$("odImageUrls").value="";$("odVideoUrls").value="";odCurrentMedia=Array.isArray(ev.media_urls)?ev.media_urls:[];odRenderMediaPreview();$("odPickupPoints").value=Array.isArray(ev.pickup_points)?ev.pickup_points.join("\n"):"";$("odTransportOptions").value=Array.isArray(ev.transport_options)?ev.transport_options.join("\n"):"";$("odCollectAge").checked=ev.collect_attendee_age!==false;
+  $("odCapacity").value=ev.capacity??"";$("odBookingClosed").checked=ev.booking_closed===true;$("odPoster").value=ev.poster_url||"";$("odKind").value=ev.kind||"event";$("odImageUrls").value="";$("odVideoUrls").value="";odCurrentMedia=Array.isArray(ev.media_urls)?ev.media_urls:[];odRenderMediaPreview();$("odPickupPoints").value=Array.isArray(ev.pickup_points)?ev.pickup_points.join("\n"):"";$("odTransportOptions").value=Array.isArray(ev.transport_options)?ev.transport_options.join("\n"):"";$("odCollectAge").checked=ev.collect_attendee_age!==false;
   $("odFormTitle").textContent="Edit trip / event";
   odShowPanel("form");odInitMap();
   if(ev.latitude!=null&&ev.longitude!=null)odSetPin(ev.latitude,ev.longitude);
+}
+async function odToggleBooking(id){
+  const ev=odEvents.find(x=>x.id===id);if(!ev)return;
+  const next=!ev.booking_closed;
+  const question=next?"Close bookings for this trip / event? Visitors will see Fully Booked.":"Reopen bookings for this trip / event?";
+  if(!confirm(question))return;
+  const {error}=await odSupabase.from("events").update({booking_closed:next}).eq("id",id).eq("organizer_id",odOrganizer.id);
+  if(error)odMessage(error.message,true);
+  else{odMessage(next?"Bookings closed.":"Bookings reopened.");await odLoadEvents();}
 }
 async function odPublishExisting(id){
   if(!confirm("Publish this event so visitors can see it?"))return;
@@ -279,7 +288,7 @@ $("odSaveDraft").addEventListener("click",()=>odSave("draft"));
 $("odEventForm").addEventListener("submit",e=>{e.preventDefault();odSave("published");});
 $("odCancelEdit").addEventListener("click",()=>{odResetForm();odShowPanel("list");});
 $("odEvents").addEventListener("click",e=>{
-  const edit=e.target.closest("[data-edit]"),pub=e.target.closest("[data-publish]"),del=e.target.closest("[data-delete]");
-  if(edit)odEdit(edit.dataset.edit);if(pub)odPublishExisting(pub.dataset.publish);if(del)odDelete(del.dataset.delete);
+  const edit=e.target.closest("[data-edit]"),pub=e.target.closest("[data-publish]"),del=e.target.closest("[data-delete]"),toggle=e.target.closest("[data-toggle-booking]");
+  if(edit)odEdit(edit.dataset.edit);if(pub)odPublishExisting(pub.dataset.publish);if(del)odDelete(del.dataset.delete);if(toggle)odToggleBooking(toggle.dataset.toggleBooking);
 });
 odStart().catch(e=>odMessage(e.message||"Could not load Organizer Dashboard.",true));
