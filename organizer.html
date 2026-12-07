@@ -7,7 +7,7 @@
   <title>Organizer Dashboard — TripNest</title>
   <link rel="stylesheet" href="/styles.css?v=4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/organizer-dashboard.css?v=2">
+  <link rel="stylesheet" href="/organizer-dashboard.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -35,7 +35,11 @@
       </section>
       <section id="odListPanel">
         <div class="od-list-heading"><h2>My Events</h2><button class="button secondary" id="odRefresh" type="button">Refresh</button></div>
-        <div id="odEvents" class="od-events"></div><section class="od-bookings-section"><div class="od-list-heading"><h2>Bookings &amp; Attendees</h2><button class="button secondary" id="odBookingsRefresh" type="button">Refresh bookings</button></div><div id="odBookings" class="od-bookings-list"><div class="od-empty">Loading bookings…</div></div></section>
+        <div id="odEvents" class="od-events"></div><section class="od-bookings-section">
+          <div class="od-list-heading"><div><h2>Bookings &amp; Attendees</h2><p class="od-help">Choose a date, then open a trip to see its guest list.</p></div><button class="button secondary" id="odBookingsRefresh" type="button">Refresh bookings</button></div>
+          <div class="od-booking-filter"><label for="odBookingDate">Filter by trip date</label><input id="odBookingDate" type="date"><button class="button secondary" id="odBookingDateClear" type="button">Show all dates</button></div>
+          <div id="odBookings" class="od-bookings-list"><div class="od-empty">Loading bookings…</div></div>
+        </section>
       </section>
       <section id="odFormPanel" hidden>
         <h2 id="odFormTitle">Create a new trip or event</h2>
@@ -52,6 +56,11 @@
             <label>Ticket price (₹)<input id="odPrice" type="number" min="0" step="0.01" value="0" required></label>
             <label>Available seats<input id="odCapacity" type="number" min="1" step="1" placeholder="Leave blank if unlimited"></label>
             <label class="od-wide">Poster image URL (optional)<input id="odPoster" type="url" placeholder="https://…"></label>
+            <label class="od-wide">Gallery image URLs (one URL per line)<textarea id="odImageUrls" rows="2" placeholder="https://example.com/photo.jpg"></textarea></label>
+            <label class="od-wide">Video URLs (one URL per line)<textarea id="odVideoUrls" rows="2" placeholder="https://example.com/video.mp4"></textarea></label>
+            <label class="od-wide">Upload photos from phone / computer<input id="odImageFiles" type="file" accept="image/*" multiple><small>Choose photos from your gallery or use your phone camera if offered.</small></label>
+            <label class="od-wide">Upload videos from phone / computer<input id="odVideoFiles" type="file" accept="video/*" multiple><small>Choose a video or record one if your device offers the camera option.</small></label>
+            <div class="od-wide"><div class="od-media-preview-title">Current gallery media</div><div id="odMediaPreview" class="od-media-preview"><span class="od-help">No gallery media added yet.</span></div></div>
             <label class="od-wide">Pickup points (optional — add one place per line)<textarea id="odPickupPoints" rows="3" placeholder="Thrissur&#10;Angamaly&#10;Kochi"></textarea><small>Leave this empty if guests should go directly to the event / trip location.</small></label>
             <label class="od-wide">Travel options (optional — add one option per line)<textarea id="odTransportOptions" rows="2" placeholder="Organizer vehicle&#10;Own vehicle"></textarea><small>Leave this empty if no travel-mode choice is needed.</small></label>
             <label class="od-wide od-check-label"><span><input id="odCollectAge" type="checkbox" checked> Ask each attendee's age during booking</span></label>
@@ -73,6 +82,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=2"></script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=4").catch(console.error);}</script></body>
+  <script src="/organizer-dashboard.js?v=3"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=5").catch(console.error);}</script></body>
 </html>
