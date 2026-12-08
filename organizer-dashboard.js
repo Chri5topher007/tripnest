@@ -422,4 +422,8 @@ $("odEvents").addEventListener("click",e=>{
   const edit=e.target.closest("[data-edit]"),pub=e.target.closest("[data-publish]"),vis=e.target.closest("[data-toggle-visibility]"),del=e.target.closest("[data-delete]"),toggle=e.target.closest("[data-toggle-booking]");
   if(edit)odEdit(edit.dataset.edit);if(pub)odPublishExisting(pub.dataset.publish);if(vis)odToggleVisibility(vis.dataset.toggleVisibility);if(del)odDelete(del.dataset.delete);if(toggle)odToggleBooking(toggle.dataset.toggleBooking);
 });
+if($("odPastEvents"))$("odPastEvents").addEventListener("click",e=>{
+  const edit=e.target.closest("[data-edit]");
+  if(edit)odEdit(edit.dataset.edit);
+});
 odStart().catch(e=>odMessage(e.message||"Could not load Organizer Dashboard.",true));
