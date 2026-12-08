@@ -91,9 +91,9 @@ Deno.serve(async (req) => {
 
     const html = `<!doctype html><html><body style="margin:0;background:#f4f7f6;font-family:Arial,sans-serif;color:#183b35">
       <div style="max-width:620px;margin:24px auto;background:#fff;border-radius:14px;overflow:hidden">
-        <div style="background:#123b35;color:#fff;padding:24px"><h1 style="margin:0">TripNest</h1><p style="margin:8px 0 0">You have received a new booking</p></div>
+        <div style="background:#123b35;color:#fff;padding:24px"><h1 style="margin:0">TROYATRUNE</h1><p style="margin:8px 0 0">You have received a new booking</p></div>
         <div style="padding:24px">
-          <h2 style="margin-top:0">New booking for ${escapeHtml(event.title || "your TripNest experience")}</h2>
+          <h2 style="margin-top:0">New booking for ${escapeHtml(event.title || "your TROYATRUNE experience")}</h2>
           <p>A user has booked your trip/event.</p>
           <p><strong>Booking reference:</strong> ${escapeHtml(booking.booking_reference)}</p>
           <p><strong>Trip / Event:</strong> ${escapeHtml(event.title || "Not specified")}</p>
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
           <p><strong>Booking received:</strong> ${escapeHtml(bookingDate)}</p>
           <p><strong>Number of attendees:</strong> ${escapeHtml(attendeeCount)}</p>
           <p><strong>Booking amount:</strong> ${escapeHtml(amount)}</p>
-          <p style="font-size:13px;color:#64748b">Sign in to your TripNest Organizer Dashboard to view your booking details.</p>
+          <p style="font-size:13px;color:#64748b">Sign in to your TROYATRUNE Organizer Dashboard to view your booking details.</p>
         </div>
       </div></body></html>`;
 
@@ -110,9 +110,9 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "TripNest <onboarding@resend.dev>",
+        from: "TROYATRUNE <onboarding@resend.dev>",
         to: [recipient],
-        subject: `New booking received — ${event.title || "TripNest"}`,
+        subject: `New booking received — ${event.title || "TROYATRUNE"}`,
         html,
       }),
     });
