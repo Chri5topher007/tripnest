@@ -1,4 +1,4 @@
-const CACHE_NAME = "tripnest-static-v24";
+const CACHE_NAME = "tripnest-static-v25";
 const APP_SHELL = ["/", "/index.html", "/styles.css", "/design-system.css", "/app.js", "/supabase-client.js", "/manifest.webmanifest", "/assets/icon-192.png", "/assets/icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
