@@ -49,7 +49,7 @@ async function loadMyBookings(){
   data.forEach(booking=>{
    const card=document.createElement("article");card.className="my-booking-card";
    const heading=document.createElement("div");heading.className="my-booking-card-heading";
-   const event=booking.event||{};addText(heading,"h2","",event.title||"TripNest experience");
+   const event=booking.event||{};addText(heading,"h2","",event.title||"TROYATRUNE experience");
    const state=addText(heading,"span","booking-status",String(booking.booking_status||"pending").replace(/_/g," "));if(booking.booking_status==="confirmed")state.classList.add("confirmed");card.appendChild(heading);
    const meta=document.createElement("div");meta.className="booking-meta";
    addMeta(meta,t.reference,booking.booking_reference);addMeta(meta,t.status,booking.booking_status);addMeta(meta,t.attendees,String(booking.attendee_count??0));
