@@ -166,12 +166,18 @@ async function odLoadEvents(){
   if(error){$("odEvents").innerHTML="";odMessage(error.message,true);return;}
   odEvents=data||[];
   await Promise.all(odEvents.map(async ev=>{const result=await odSupabase.rpc("get_event_availability",{p_event_id:ev.id});const a=Array.isArray(result.data)?result.data[0]:result.data;ev.availability=a||null;}));
-  if(!odEvents.length){$("odEvents").innerHTML='<div class="od-empty">You have not created any trips or events yet. Select “Create trip / event” to begin.</div>';}
-  else $("odEvents").innerHTML=odEvents.map(ev=>{
+  const today=new Date();today.setHours(0,0,0,0);
+  const isPast=ev=>{const lastDay=odDateOnly(ev.end_date)||odDateOnly(ev.start_date);if(!lastDay)return false;const p=lastDay.split("-").map(Number);const end=new Date(p[0],p[1]-1,p[2]);return end<today;};
+  const currentEvents=odEvents.filter(ev=>!isPast(ev));
+  const pastEvents=odEvents.filter(isPast);
+  if(!currentEvents.length){$("odEvents").innerHTML='<div class="od-empty">No upcoming or ongoing trips/events. Past events are available in Past Events below.</div>';}
+  else $("odEvents").innerHTML=currentEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
     const date=odFormatDate(ev.start_date);
     return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":(ev.availability?.is_full?" · Fully Booked":""))+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published" ? '<button class="button secondary" data-toggle-visibility="'+ev.id+'">Hide</button>' : ev.status==="hidden" ? '<button class="button primary" data-toggle-visibility="'+ev.id+'">Show</button>' : '<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
+  const pastRoot=$("odPastEvents");
+  if(pastRoot)pastRoot.innerHTML=pastEvents.length?pastEvents.map(ev=>'<article class="od-event"><div><h3>'+odEscape(ev.title||"Untitled event")+'</h3><p>'+odEscape(ev.location||"Location not set")+' · '+odFormatDate(ev.start_date)+' – '+odFormatDate(ev.end_date||ev.start_date)+'</p><span class="od-status">Past event · '+odEscape(ev.status||"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">View / Edit details</button></div></article>').join(""):'<div class="od-empty">No past trips or events yet.</div>';
   await odLoadBookings();
 }
 function odFormatDate(value){
