@@ -89,30 +89,30 @@ Deno.serve(async (req) => {
       ? new Date(booking.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })
       : "Not available";
 
-    const html = \`<!doctype html><html><body style="margin:0;background:#f4f7f6;font-family:Arial,sans-serif;color:#183b35">
+    const html = `<!doctype html><html><body style="margin:0;background:#f4f7f6;font-family:Arial,sans-serif;color:#183b35">
       <div style="max-width:620px;margin:24px auto;background:#fff;border-radius:14px;overflow:hidden">
         <div style="background:#123b35;color:#fff;padding:24px"><h1 style="margin:0">TripNest</h1><p style="margin:8px 0 0">You have received a new booking</p></div>
         <div style="padding:24px">
-          <h2 style="margin-top:0">New booking for \${escapeHtml(event.title || "your TripNest experience")}</h2>
+          <h2 style="margin-top:0">New booking for ${escapeHtml(event.title || "your TripNest experience")}</h2>
           <p>A user has booked your trip/event.</p>
-          <p><strong>Booking reference:</strong> \${escapeHtml(booking.booking_reference)}</p>
-          <p><strong>Trip / Event:</strong> \${escapeHtml(event.title || "Not specified")}</p>
-          <p><strong>Location:</strong> \${escapeHtml(event.location || "Not specified")}</p>
-          <p><strong>Trip date:</strong> \${escapeHtml(eventDate)}</p>
-          <p><strong>Booking received:</strong> \${escapeHtml(bookingDate)}</p>
-          <p><strong>Number of attendees:</strong> \${escapeHtml(attendeeCount)}</p>
-          <p><strong>Booking amount:</strong> \${escapeHtml(amount)}</p>
+          <p><strong>Booking reference:</strong> ${escapeHtml(booking.booking_reference)}</p>
+          <p><strong>Trip / Event:</strong> ${escapeHtml(event.title || "Not specified")}</p>
+          <p><strong>Location:</strong> ${escapeHtml(event.location || "Not specified")}</p>
+          <p><strong>Trip date:</strong> ${escapeHtml(eventDate)}</p>
+          <p><strong>Booking received:</strong> ${escapeHtml(bookingDate)}</p>
+          <p><strong>Number of attendees:</strong> ${escapeHtml(attendeeCount)}</p>
+          <p><strong>Booking amount:</strong> ${escapeHtml(amount)}</p>
           <p style="font-size:13px;color:#64748b">Sign in to your TripNest Organizer Dashboard to view your booking details.</p>
         </div>
-      </div></body></html>\`;
+      </div></body></html>`;
 
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: \`Bearer \${resendApiKey}\`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: "TripNest <onboarding@resend.dev>",
         to: [recipient],
-        subject: \`New booking received — \${event.title || "TripNest"}\`,
+        subject: `New booking received — ${event.title || "TripNest"}`,
         html,
       }),
     });
