@@ -66,18 +66,18 @@ Deno.serve(async (req) => {
 
     const html = `<!doctype html><html><body style="margin:0;background:#f4f7f6;font-family:Arial,sans-serif;color:#183b35">
       <div style="max-width:620px;margin:24px auto;background:#fff;border-radius:14px;overflow:hidden">
-        <div style="background:#123b35;color:#fff;padding:24px"><h1 style="margin:0">TripNest</h1><p style="margin:8px 0 0">Your booking is confirmed</p></div>
+        <div style="background:#123b35;color:#fff;padding:24px"><h1 style="margin:0">TROYATRUNE</h1><p style="margin:8px 0 0">Your booking is confirmed</p></div>
         <div style="padding:24px">
-          <h2 style="margin-top:0">${escapeHtml(event?.title || "TripNest experience")}</h2>
+          <h2 style="margin-top:0">${escapeHtml(event?.title || "TROYATRUNE experience")}</h2>
           <p><strong>Booking reference:</strong> ${escapeHtml(booking.booking_reference)}</p>
           <p><strong>Location:</strong> ${escapeHtml(event?.location || "Not specified")}</p>
           <p><strong>Date:</strong> ${escapeHtml(eventDate)}</p>
           <p><strong>Amount:</strong> ${escapeHtml(amount)}</p>
           <h3>Your ticket codes</h3>
-          <p>Keep these codes safe. Open My Bookings in TripNest to display each ticket's QR code at entry.</p>
+          <p>Keep these codes safe. Open My Bookings in TROYATRUNE to display each ticket's QR code at entry.</p>
           <table style="width:100%;border-collapse:collapse"><thead><tr><th align="left" style="padding:10px">Attendee</th><th align="left" style="padding:10px">Ticket code</th></tr></thead><tbody>${ticketRows}</tbody></table>
-          <p style="margin-top:24px"><a href="https://tripnest-az5.pages.dev/my-bookings.html" style="display:inline-block;background:#1f6657;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">View my QR tickets</a></p>
-          <p style="font-size:12px;color:#64748b">If you did not make this booking, please contact TripNest support.</p>
+          <p style="margin-top:24px"><a href="https://www.troyatrune.in/my-bookings.html" style="display:inline-block;background:#1f6657;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">View my QR tickets</a></p>
+          <p style="font-size:12px;color:#64748b">If you did not make this booking, please contact TROYATRUNE support.</p>
         </div>
       </div></body></html>`;
 
@@ -85,9 +85,9 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${resendApiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "TripNest <onboarding@resend.dev>",
+        from: "TROYATRUNE <onboarding@resend.dev>",
         to: [authData.user.email],
-        subject: `TripNest booking confirmed — ${booking.booking_reference}`,
+        subject: `TROYATRUNE booking confirmed — ${booking.booking_reference}`,
         html,
       }),
     });
