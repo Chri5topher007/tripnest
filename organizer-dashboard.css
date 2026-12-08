@@ -68,3 +68,26 @@
 .od-overview-filter label{font-size:12px;font-weight:800;color:var(--green)}
 .od-overview-filter select{width:100%;min-height:44px;padding:9px 30px 9px 11px;border:1px solid #cfdacf;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 @media(max-width:850px){.od-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.od-overview-filter{grid-column:1/-1}}
+
+/* Past events archive cards */
+.od-past-card{background:var(--surface,#fff);border:1px solid var(--border,#dce5e1);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px rgba(18,59,53,.06)}
+.od-past-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.od-past-kicker{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.11em;color:#647a73;margin-bottom:7px}
+.od-past-card h3{margin:0 0 7px;font-size:1.18rem;color:var(--text,#173b34)}
+.od-past-location{margin:0;color:var(--muted,#66756f);font-size:.92rem}
+.od-past-badge{flex:none;border-radius:999px;padding:6px 11px;background:#edf3ef;color:#42675a;font-size:.75rem;font-weight:750}
+.od-past-dates{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:16px 0;padding:12px 14px;background:#f6f8f7;border-radius:12px;color:#52645d;font-size:.86rem}
+.od-past-dates strong{color:#243e36;font-weight:700}
+.od-past-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.od-past-stats>div{padding:12px 10px;border:1px solid #e5ece8;border-radius:12px;background:#fbfcfb;display:flex;flex-direction:column;gap:4px;min-width:0}
+.od-past-stats strong{font-size:1.25rem;line-height:1.2;color:#183f36}
+.od-past-stats span{font-size:.72rem;color:#65766f;line-height:1.3}
+.od-past-booking-history{border-top:1px solid #e5ece8;padding-top:12px;margin-top:8px}
+.od-past-booking-history>summary{cursor:pointer;list-style:none;font-weight:750;color:#24564a;padding:8px 2px}
+.od-past-booking-history>summary::-webkit-details-marker{display:none}
+.od-past-booking-history>summary:after{content:"＋";float:right;font-weight:800}
+.od-past-booking-history[open]>summary:after{content:"−"}
+.od-past-booking{display:flex;flex-direction:column;gap:7px;padding:14px 0;border-top:1px solid #edf1ef;font-size:.88rem;color:#52645d}
+.od-past-booking>strong{color:#203f36}
+.od-past-booking .od-booking-attendee{margin-top:5px}
+@media(max-width:560px){.od-past-card{padding:15px;border-radius:15px}.od-past-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.od-past-card-head{gap:8px}.od-past-badge{font-size:.68rem;padding:5px 8px}}
