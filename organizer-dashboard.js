@@ -286,9 +286,31 @@ async function odToggleVisibility(id){
   else{odMessage(hiding?"Event hidden from the public. Existing bookings are preserved.":"Event is visible to the public again.");await odLoadEvents();}
 }
 async function odDelete(id){
-  if(!confirm("Delete this event? This cannot be undone."))return;
+  const ev=odEvents.find(item=>item.id===id);
+  if(!ev)return;
+  const {count,error:bookingCheckError}=await odSupabase.from("bookings").select("id",{count:"exact",head:true}).eq("event_id",id);
+  if(bookingCheckError){
+    odMessage("We could not check this event's bookings, so it was not deleted. Please try again.",true);
+    return;
+  }
+  if((count||0)>0){
+    odMessage("This event has "+count+" booking(s), so it cannot be deleted. Use Hide to remove it from public view while keeping all bookings and tickets safe.",true);
+    return;
+  }
+  if(!confirm("This event has no bookings. Delete it permanently? This cannot be undone."))return;
   const {data,error}=await odSupabase.from("events").delete().eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
-  if(error)odMessage(error.message,true);else if(!data||data.length===0)odMessage("This event was not deleted. Please check that you are signed in with the Organizer account that created it and that DELETE permission is enabled.",true);else{odMessage("Event deleted.");await odLoadEvents();}
+  if(error){
+    if(error.code==="23503"||String(error.message||"").includes("bookings_event_id_fkey")){
+      odMessage("This event has booking records and cannot be deleted. Use Hide to remove it from public view while keeping booking history safe.",true);
+    }else{
+      odMessage(error.message||"This event could not be deleted. Please try again.",true);
+    }
+  }else if(!data||data.length===0){
+    odMessage("This event was not deleted. Please check that you are signed in with the Organizer account that created it and that DELETE permission is enabled.",true);
+  }else{
+    odMessage("Event deleted.");
+    await odLoadEvents();
+  }
 }
 
 let odQrScanner = null, odScannerRunning = false, odLastScanned = "";
