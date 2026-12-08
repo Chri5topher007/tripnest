@@ -37,31 +37,43 @@ function renderTicket(ticket,qrReady){
  addText(row,"span","ticket-checkin "+(ticket.checked_in_at?"is-checked":"is-pending"),ticket.checked_in_at?t.checked:t.notChecked);
  return row;
 }
+function isPastBookingEvent(event){const value=event?.end_date||event?.start_date;if(!value)return false;const raw=String(value).trim(),m=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);let day;if(m)day=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));else{day=new Date(raw);if(Number.isNaN(day.getTime()))return false;}day.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);return day<today;}
 async function loadMyBookings(){
  const status=byId("bookingsStatus"),list=byId("bookingsList"),hint=byId("signInHint"),button=byId("refreshBookings");
  status.hidden=false;status.textContent=bookingText[bookingsLang].loading;list.replaceChildren();hint.hidden=true;button.disabled=true;
  try{
   const {data:{user},error:authError}=await myBookingsDb.auth.getUser();if(authError)throw authError;
   if(!user){status.textContent=bookingText[bookingsLang].signedOut;hint.hidden=false;return;}
-  const {data,error}=await myBookingsDb.from("bookings").select("id,booking_reference,attendee_count,total_amount,booking_status,created_at,event:events(title,start_date,location),tickets(id,attendee_name,attendee_age,pickup_point,transport_mode,qr_token,checked_in_at)").eq("user_id",user.id).order("created_at",{ascending:false});
+  const {data,error}=await myBookingsDb.from("bookings").select("id,booking_reference,attendee_count,total_amount,booking_status,created_at,event:events(title,start_date,end_date,location),tickets(id,attendee_name,attendee_age,pickup_point,transport_mode,qr_token,checked_in_at)").eq("user_id",user.id).order("created_at",{ascending:false});
   if(error)throw error;if(!data||!data.length){status.textContent=bookingText[bookingsLang].empty;return;}
   status.hidden=true;const qrReady=await ensureQrLibrary();const t=bookingText[bookingsLang];
-  data.forEach(booking=>{
-   const card=document.createElement("article");card.className="my-booking-card";
-   const heading=document.createElement("div");heading.className="my-booking-card-heading";
-   const event=booking.event||{};addText(heading,"h2","",event.title||"TROYATRUNE experience");
-   const state=addText(heading,"span","booking-status",String(booking.booking_status||"pending").replace(/_/g," "));if(booking.booking_status==="confirmed")state.classList.add("confirmed");card.appendChild(heading);
-   const meta=document.createElement("div");meta.className="booking-meta";
-   addMeta(meta,t.reference,booking.booking_reference);addMeta(meta,t.status,booking.booking_status);addMeta(meta,t.attendees,String(booking.attendee_count??0));
-   addMeta(meta,t.total,Number(booking.total_amount||0)===0?t.free:"₹"+Number(booking.total_amount).toLocaleString("en-IN"));
-   addMeta(meta,t.date,formatBookingDate(event.start_date));addMeta(meta,t.location,event.location||"—");card.appendChild(meta);
-   addText(card,"h3","tickets-heading",t.tickets);
-   const tickets=document.createElement("div");tickets.className="my-ticket-list";
-   if(Array.isArray(booking.tickets)&&booking.tickets.length)booking.tickets.forEach(ticket=>tickets.appendChild(renderTicket(ticket,qrReady)));
-   else addText(tickets,"p","no-ticket-details",t.noTickets);
-   card.appendChild(tickets);list.appendChild(card);
+  const groups=[
+   {items:data.filter(b=>!isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"നിലവിലുള്ള / വരാനിരിക്കുന്ന ബുക്കിംഗുകൾ":"Upcoming / Active Bookings",className:"active"},
+   {items:data.filter(b=>isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"കഴിഞ്ഞ / പൂർത്തിയായ ബുക്കിംഗുകൾ":"Past / Completed Bookings",className:"past"}
+  ];
+  groups.forEach(group=>{
+   if(!group.items.length)return;
+   const section=document.createElement("section");section.className="my-booking-group my-booking-group-"+group.className;
+   addText(section,"h2","my-booking-group-title",group.title);
+   const groupList=document.createElement("div");groupList.className="my-bookings-list";
+   group.items.forEach(booking=>{
+    const card=document.createElement("article");card.className="my-booking-card";
+    const heading=document.createElement("div");heading.className="my-booking-card-heading";
+    const event=booking.event||{};addText(heading,"h2","",event.title||"TROYATRUNE experience");
+    const state=addText(heading,"span","booking-status",String(booking.booking_status||"pending").replace(/_/g," "));if(booking.booking_status==="confirmed")state.classList.add("confirmed");card.appendChild(heading);
+    if(group.className==="past")addText(card,"span","past-booking-label",bookingsLang==="ml"?"പൂർത്തിയായ പരിപാടി":"Completed experience");
+    const meta=document.createElement("div");meta.className="booking-meta";
+    addMeta(meta,t.reference,booking.booking_reference);addMeta(meta,t.status,booking.booking_status);addMeta(meta,t.attendees,String(booking.attendee_count??0));
+    addMeta(meta,t.total,Number(booking.total_amount||0)===0?t.free:"₹"+Number(booking.total_amount).toLocaleString("en-IN"));
+    addMeta(meta,t.date,formatBookingDate(event.start_date));addMeta(meta,t.location,event.location||"—");card.appendChild(meta);
+    addText(card,"h3","tickets-heading",t.tickets);
+    const tickets=document.createElement("div");tickets.className="my-ticket-list";
+    if(Array.isArray(booking.tickets)&&booking.tickets.length)booking.tickets.forEach(ticket=>tickets.appendChild(renderTicket(ticket,qrReady)));
+    else addText(tickets,"p","no-ticket-details",t.noTickets);
+    card.appendChild(tickets);groupList.appendChild(card);
+   });
+   section.appendChild(groupList);list.appendChild(section);
   });
  }catch(error){status.hidden=false;status.textContent=bookingText[bookingsLang].error+(error.message||"Unknown error");}
  finally{button.disabled=false;}
-}
-loadMyBookings();
+}loadMyBookings();
