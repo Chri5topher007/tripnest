@@ -6,7 +6,7 @@
   const ORGANIZER_NOTIFICATION_TTL_MS=5*60*1000;
   let expiryTimer=null;
   const isMalayalam=()=>document.documentElement.lang==="ml";
-  const words=()=>isMalayalam()?{title:"അറിയിപ്പുകൾ",refresh:"പുതുക്കുക",loading:"അറിയിപ്പുകൾ ലോഡ് ചെയ്യുന്നു…",empty:"പുതിയ അറിയിപ്പുകളൊന്നുമില്ല.",read:"വായിച്ചു",unread:"പുതിയത്",error:"അറിയിപ്പുകൾ ലോഡ് ചെയ്യാനായില്ല: ",signIn:"അറിയിപ്പുകൾ കാണാൻ സൈൻ ഇൻ ചെയ്യുക."}:{title:"Notifications",refresh:"Refresh",loading:"Loading notifications…",empty:"No notifications yet.",read:"വായിച്ചു",unread:"New",error:"Could not load notifications: ",signIn:"Sign in to view your notifications."};
+  const words=()=>isMalayalam()?{title:"അറിയിപ്പുകൾ",refresh:"പുതുക്കുക",loading:"അറിയിപ്പുകൾ ലോഡ് ചെയ്യുന്നു…",empty:"പുതിയ അറിയിപ്പുകളൊന്നുമില്ല.",read:"വായിക്കുക",unread:"പുതിയത്",open:"വായിക്കുക",error:"അറിയിപ്പുകൾ ലോഡ് ചെയ്യാനായില്ല: ",signIn:"അറിയിപ്പുകൾ കാണാൻ സൈൻ ഇൻ ചെയ്യുക."}:{title:"Notifications",refresh:"Refresh",loading:"Loading notifications…",empty:"No notifications yet.",read:"Read",unread:"New",open:"Read",error:"Could not load notifications: ",signIn:"Sign in to view your notifications."};
   root.innerHTML='<div class="tn-notification-heading"><div><h2 id="tnNotificationTitle">Notifications</h2><span id="tnNotificationCount" class="tn-notification-count"></span></div><button id="tnNotificationRefresh" class="button secondary" type="button">Refresh</button></div><p id="tnNotificationStatus" class="tn-notification-status" role="status" aria-live="polite">Loading notifications…</p><div id="tnNotificationList" class="tn-notification-list"></div>';
   const status=root.querySelector("#tnNotificationStatus"),list=root.querySelector("#tnNotificationList"),count=root.querySelector("#tnNotificationCount");
   function renderLabels(){const w=words();root.querySelector("#tnNotificationTitle").textContent=w.title;root.querySelector("#tnNotificationRefresh").textContent=w.refresh;}
@@ -53,6 +53,9 @@
           const activate=()=>markOrganizerNotificationRead(n,item);
           item.addEventListener("click",activate);
           item.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});
+          const readAction=document.createElement("button");readAction.type="button";readAction.className="tn-notification-read";readAction.textContent=w.open;readAction.setAttribute("aria-label",w.open);
+          readAction.addEventListener("click",event=>{event.stopPropagation();activate();});
+          item.appendChild(readAction);
           const expiry=new Date(n.created_at).getTime()+ORGANIZER_NOTIFICATION_TTL_MS;
           if(expiry<nextExpiry)nextExpiry=expiry;
         }else if(!n.read_at){
