@@ -170,7 +170,7 @@ async function odLoadEvents(){
   else $("odEvents").innerHTML=odEvents.map(ev=>{
     const safeTitle=odEscape(ev.title||"Untitled event"),safeLocation=odEscape(ev.location||"Location not set");
     const date=odFormatDate(ev.start_date);
-    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":(ev.availability?.is_full?" · Fully Booked":""))+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published"?'':'<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
+    return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":(ev.availability?.is_full?" · Fully Booked":""))+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published" ? '<button class="button secondary" data-toggle-visibility="'+ev.id+'">Hide</button>' : ev.status==="hidden" ? '<button class="button primary" data-toggle-visibility="'+ev.id+'">Show</button>' : '<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
   await odLoadBookings();
 }
@@ -271,6 +271,19 @@ async function odPublishExisting(id){
   if(!confirm("Publish this event so visitors can see it?"))return;
   const {data,error}=await odSupabase.from("events").update({status:"published"}).eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
   if(error)odMessage(error.message,true);else if(!data||data.length!==1)odMessage("The event was not published. Check that you are signed in with the Organizer account that created it.",true);else{odMessage("Event published.");await odLoadEvents();}
+}
+async function odToggleVisibility(id){
+  const ev=odEvents.find(item=>item.id===id);if(!ev)return;
+  const hiding=ev.status==="published";
+  const nextStatus=hiding?"hidden":"published";
+  const question=hiding
+    ?"Hide this event from the public? Existing bookings and tickets will be kept."
+    :"Show this event to the public again?";
+  if(!confirm(question))return;
+  const {data,error}=await odSupabase.from("events").update({status:nextStatus}).eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
+  if(error)odMessage(error.message,true);
+  else if(!data||data.length!==1)odMessage("The event visibility could not be changed. Please try again.",true);
+  else{odMessage(hiding?"Event hidden from the public. Existing bookings are محفوظ.":"Event is visible to the public again.");await odLoadEvents();}
 }
 async function odDelete(id){
   if(!confirm("Delete this event? This cannot be undone."))return;
@@ -378,7 +391,7 @@ $("odSaveDraft").addEventListener("click",()=>odSave("draft"));
 $("odEventForm").addEventListener("submit",e=>{e.preventDefault();odSave("published");});
 $("odCancelEdit").addEventListener("click",()=>{odResetForm();odShowPanel("list");});
 $("odEvents").addEventListener("click",e=>{
-  const edit=e.target.closest("[data-edit]"),pub=e.target.closest("[data-publish]"),del=e.target.closest("[data-delete]"),toggle=e.target.closest("[data-toggle-booking]");
-  if(edit)odEdit(edit.dataset.edit);if(pub)odPublishExisting(pub.dataset.publish);if(del)odDelete(del.dataset.delete);if(toggle)odToggleBooking(toggle.dataset.toggleBooking);
+  const edit=e.target.closest("[data-edit]"),pub=e.target.closest("[data-publish]"),vis=e.target.closest("[data-toggle-visibility]"),del=e.target.closest("[data-delete]"),toggle=e.target.closest("[data-toggle-booking]");
+  if(edit)odEdit(edit.dataset.edit);if(pub)odPublishExisting(pub.dataset.publish);if(vis)odToggleVisibility(vis.dataset.toggleVisibility);if(del)odDelete(del.dataset.delete);if(toggle)odToggleBooking(toggle.dataset.toggleBooking);
 });
 odStart().catch(e=>odMessage(e.message||"Could not load Organizer Dashboard.",true));
