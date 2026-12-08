@@ -1,4 +1,4 @@
-// TripNest Organizer Dashboard. Uses the existing browser-safe Supabase publishable key.
+// TROYATRUNE Organizer Dashboard. Uses the existing browser-safe Supabase publishable key.
 const OD_SUPABASE_URL = "https://cedjtawsmihozjkllurj.supabase.co";
 const OD_SUPABASE_KEY = "sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
 const odSupabase = window.tripNestSupabase;
@@ -26,7 +26,7 @@ function odInitMap(){
 }
 async function odLoadKnownLocations(){
   const {data,error}=await odSupabase.from("events").select("location").not("location","is",null);
-  if(error){console.warn("Could not load saved TripNest locations:",error.message);return;}
+  if(error){console.warn("Could not load saved TROYATRUNE locations:",error.message);return;}
   odKnownLocations=[...new Set((data||[]).map(row=>String(row.location||"").trim()).filter(Boolean))];
 }
 function odInitLocationAutocomplete(){
@@ -149,7 +149,7 @@ async function odSave(status){
       const ext=(file.name.split(".").pop()|| (item.type==="image"?"jpg":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"")|| (item.type==="image"?"jpg":"mp4");
       const path=odOrganizer.id+"/"+eventId+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
       const {error:uploadError}=await odSupabase.storage.from("tripnest-media").upload(path,file,{contentType:file.type||undefined,upsert:false});
-      if(uploadError)throw new Error("Media upload failed: "+uploadError.message+". Please check the TripNest media storage setup.");
+      if(uploadError)throw new Error("Media upload failed: "+uploadError.message+". Please check the TROYATRUNE media storage setup.");
       const {data:publicData}=odSupabase.storage.from("tripnest-media").getPublicUrl(path);
       media.push({type:item.type,url:publicData.publicUrl,name:file.name});
     }
@@ -298,7 +298,7 @@ async function odHandleQrScan(decodedText){
   $("odScanResult").textContent="Verifying ticket securely…";
   const token=String(decodedText).trim();
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)){
-    $("odScanResult").textContent="Invalid TripNest ticket QR code.";
+    $("odScanResult").textContent="Invalid TROYATRUNE ticket QR code.";
     $("odScannerStatus").textContent="Ticket not accepted.";
     odLastScanned="";
     return;
@@ -349,7 +349,7 @@ async function odStartScanner(){
 async function odStart(){
   const {data:{session},error}=await odSupabase.auth.getSession();
   if(error)throw error;
-  if(!session){odMessage("Please sign in with your Organizer account on the TripNest website, then open this dashboard again.",true);return;}
+  if(!session){odMessage("Please sign in with your Organizer account on the TROYATRUNE website, then open this dashboard again.",true);return;}
   odUser=session.user;
   const {data:organizer,error:orgError}=await odSupabase.from("organizers").select("*").eq("user_id",odUser.id).maybeSingle();
   if(orgError)throw orgError;
