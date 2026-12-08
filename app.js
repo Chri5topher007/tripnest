@@ -40,7 +40,7 @@ function renderPublicEvents() {
     const matchesLocation = !locationTerm || eventLocation.includes(locationTerm) || locationWords.some(word => word.startsWith(locationTerm));
     const price = Number(ev.ticket_price || 0);
     const matchesPrice = priceFilter === "all" || (priceFilter === "free" && price === 0) || (priceFilter === "paid" && price > 0);
-    return matchesTerm && matchesLocation && matchesPrice;
+    return isPublicEventUpcoming(ev) && matchesTerm && matchesLocation && matchesPrice;
   });
   const cards = document.getElementById("sampleCards");
   cards.innerHTML = filtered.map(ev => {
@@ -72,7 +72,7 @@ function renderPublicEvents() {
   document.getElementById("noResults").hidden = filtered.length !== 0;
   if (!filtered.length && !publicEvents.length) cards.innerHTML = '<p class="notice">' + (currentLang === "ml" ? "ഇപ്പോൾ പ്രസിദ്ധീകരിച്ച യാത്രകളോ പരിപാടികളോ ഇല്ല." : "No trips or events have been published yet.") + '</p>';
 }
-function formatPublicDate(value) { if (!value) return ""; const raw=String(value).trim(); const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(match){ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]); const check=new Date(Date.UTC(y,m-1,d)); if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return ""; return new Date(y,m-1,d).toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}); } const parsed=new Date(raw); return Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});}
+function isPublicEventUpcoming(ev) { const value=ev.end_date||ev.start_date; if(!value)return true; const raw=String(value).trim(); const m=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); let day; if(m){day=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));}else{day=new Date(raw);if(Number.isNaN(day.getTime()))return true;} day.setHours(0,0,0,0); const today=new Date(); today.setHours(0,0,0,0); return day>=today;}\nfunction formatPublicDate(value) { if (!value) return ""; const raw=String(value).trim(); const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})/); if(match){ const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]); const check=new Date(Date.UTC(y,m-1,d)); if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return ""; return new Date(y,m-1,d).toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"}); } const parsed=new Date(raw); return Number.isNaN(parsed.getTime())?"":parsed.toLocaleDateString(currentLang==="ml"?"ml-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});}
 function escapePublicText(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
