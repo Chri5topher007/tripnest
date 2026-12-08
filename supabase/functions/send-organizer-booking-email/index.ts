@@ -63,17 +63,14 @@ Deno.serve(async (req) => {
 
     const { data: organizer, error: organizerError } = await admin
       .from("organizers")
-      .select("user_id,contact_email,organization_name")
+      .select("user_id")
       .eq("id", event.organizer_id)
       .single();
     if (organizerError || !organizer?.user_id) throw new Error("Organizer account details could not be found.");
 
-    let recipient = String(organizer.contact_email || "").trim();
-    if (!recipient) {
-      const { data: organizerAuth, error: organizerAuthError } = await admin.auth.admin.getUserById(organizer.user_id);
-      if (organizerAuthError) throw new Error("Could not retrieve the organizer email address.");
-      recipient = String(organizerAuth.user?.email || "").trim();
-    }
+    const { data: organizerAuth, error: organizerAuthError } = await admin.auth.admin.getUserById(organizer.user_id);
+    if (organizerAuthError) throw new Error("Could not retrieve the organizer email address.");
+    const recipient = String(organizerAuth.user?.email || "").trim();
     if (!recipient) throw new Error("The organizer account has no email address.");
     if (organizer.user_id === authData.user.id) {
       return new Response(JSON.stringify({ success: true, skipped: true, reason: "Organizer and booker are the same account." }), {
