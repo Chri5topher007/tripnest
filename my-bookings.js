@@ -37,7 +37,7 @@ function renderTicket(ticket,qrReady){
  addText(row,"span","ticket-checkin "+(ticket.checked_in_at?"is-checked":"is-pending"),ticket.checked_in_at?t.checked:t.notChecked);
  return row;
 }
-function isPastBookingEvent(event){const value=event?.end_date||event?.start_date;if(!value)return false;const raw=String(value).trim(),m=raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);let day;if(m)day=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));else{day=new Date(raw);if(Number.isNaN(day.getTime()))return false;}day.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);return day<today;}
+function isPastBookingEvent(event){const value=event?.end_date||event?.start_date;if(!value)return false;const raw=String(value).trim(),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);let day;if(m)day=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));else{day=new Date(raw);if(Number.isNaN(day.getTime()))return false;}day.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);return day<today;}
 async function loadMyBookings(){
  const status=byId("bookingsStatus"),list=byId("bookingsList"),hint=byId("signInHint"),button=byId("refreshBookings");
  status.hidden=false;status.textContent=bookingText[bookingsLang].loading;list.replaceChildren();hint.hidden=true;button.disabled=true;
