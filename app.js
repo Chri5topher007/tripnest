@@ -1,4 +1,4 @@
-// TripNest frontend configuration
+// TROYATRUNE frontend configuration
 // The publishable key is intended for browser use. Never put a service_role/secret key here.
 const SUPABASE_URL = "https://cedjtawsmihozjkllurj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
@@ -52,7 +52,7 @@ function renderPublicEvents() {
     const date = formatPublicDate(ev.start_date);
     const galleryPhotos = Array.isArray(ev.media_urls) ? ev.media_urls.filter(item => item && item.type !== "video" && typeof item.url === "string" && item.url.startsWith("http")).map(item => item.url) : [];
     const posterUrls = [...new Set([...(ev.poster_url && ev.poster_url.startsWith("http") ? [ev.poster_url] : []), ...galleryPhotos])];
-    const poster = posterUrls.length ? posterUrls.map((url,i) => '<img class="public-event-poster" data-gallery-image="' + i + '" src="' + escapePublicText(url) + '" alt="' + title + '" loading="lazy" style="display:' + (i===0?"block":"none") + '" onerror="this.remove()">').join("") : '<div class="card-image-fallback" aria-hidden="true"><span class="fallback-sun"></span><span class="fallback-hill fallback-hill-back"></span><span class="fallback-hill fallback-hill-front"></span><span class="fallback-caption">TRIPNEST EXPERIENCES</span></div>';
+    const poster = posterUrls.length ? posterUrls.map((url,i) => '<img class="public-event-poster" data-gallery-image="' + i + '" src="' + escapePublicText(url) + '" alt="' + title + '" loading="lazy" style="display:' + (i===0?"block":"none") + '" onerror="this.remove()">').join("") : '<div class="card-image-fallback" aria-hidden="true"><span class="fallback-sun"></span><span class="fallback-hill fallback-hill-back"></span><span class="fallback-hill fallback-hill-front"></span><span class="fallback-caption">TROYATRUNE EXPERIENCES</span></div>';
     const mapLink = ev.latitude != null && ev.longitude != null ? '<a class="public-map-link" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ev.latitude + "," + ev.longitude) + '" target="_blank" rel="noopener">Directions ↗</a>' : "";
     return '<article class="experience-card"><div class="card-image public-event-image"><span class="tag">' + category + '</span>' + poster + '</div><div class="card-content"><p class="location">' + location + (date ? ' · ' + escapePublicText(date) : '') + '</p><h3>' + title + '</h3><p>' + description + '</p><div class="card-bottom"><b>' + (price > 0 ? '₹' + price.toLocaleString("en-IN") : (currentLang === "ml" ? "സൗജന്യം" : "Free")) + '</b><span>' + (currentLang === "ml" ? "പ്രസിദ്ധീകരിച്ചത്" : "Published") + '</span></div>' + mapLink + '<a class="button primary public-details-link" href="/event.html?id=' + encodeURIComponent(ev.id) + '">' + (currentLang === "ml" ? "വിശദാംശങ്ങൾ കാണുക" : "View details") + '</a></div></article>';
   }).join("");
@@ -128,7 +128,7 @@ const authCopy = {
     org: "Organizer / group name", login: "Sign in", create: "Create account",
     createOrg: "Register as organizer", forgot: "Forgot password?",
     back: "Back to sign in", close: "Close", logout: "Sign out",
-    switchSignup: "New to TripNest? Create an account", switchLogin: "Already have an account? Sign in",
+    switchSignup: "New to TROYATRUNE? Create an account", switchLogin: "Already have an account? Sign in",
     sendReset: "Send reset email", resetSent: "If the email is registered, a password reset link will be sent.",
     checkEmail: "Please check your email and click the confirmation link before signing in.",
     signedIn: "You are signed in.", required: "Please fill in all required fields.",
@@ -142,7 +142,7 @@ const authCopy = {
     org: "ഓർഗനൈസർ / ഗ്രൂപ്പിന്റെ പേര്", login: "സൈൻ ഇൻ", create: "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
     createOrg: "ഓർഗനൈസറായി രജിസ്റ്റർ ചെയ്യുക", forgot: "പാസ്‌വേഡ് മറന്നോ?",
     back: "സൈൻ ഇൻ പേജിലേക്ക് മടങ്ങുക", close: "അടയ്ക്കുക", logout: "സൈൻ ഔട്ട്",
-    switchSignup: "TripNest-ൽ പുതുതാണോ? അക്കൗണ്ട് സൃഷ്ടിക്കൂ", switchLogin: "അക്കൗണ്ട് ഉണ്ടോ? സൈൻ ഇൻ ചെയ്യൂ",
+    switchSignup: "TROYATRUNE-ൽ പുതുതാണോ? അക്കൗണ്ട് സൃഷ്ടിക്കൂ", switchLogin: "അക്കൗണ്ട് ഉണ്ടോ? സൈൻ ഇൻ ചെയ്യൂ",
     sendReset: "റീസെറ്റ് ഇമെയിൽ അയക്കുക", resetSent: "ഇമെയിൽ രജിസ്റ്റർ ചെയ്തിട്ടുണ്ടെങ്കിൽ പാസ്‌വേഡ് റീസെറ്റ് ലിങ്ക് അയക്കും.",
     checkEmail: "ഇമെയിൽ പരിശോധിച്ച് സ്ഥിരീകരണ ലിങ്കിൽ ക്ലിക്ക് ചെയ്തശേഷം സൈൻ ഇൻ ചെയ്യുക.",
     signedIn: "നിങ്ങൾ സൈൻ ഇൻ ചെയ്തു.", required: "ആവശ്യമായ എല്ലാ വിവരങ്ങളും നൽകുക.",
@@ -166,7 +166,7 @@ function createAuthModal() {
     <div class="tn-modal-backdrop" data-close="true"></div>
     <section class="tn-auth-box" role="dialog" aria-modal="true" aria-labelledby="tnAuthTitle">
       <button class="tn-close" id="tnCloseAuth" type="button" aria-label="Close">×</button>
-      <div class="tn-auth-brand"><span class="brand-mark">T</span><strong>TripNest</strong></div>
+      <div class="tn-auth-brand"><span class="brand-mark">T</span><strong>TROYATRUNE</strong></div>
       <h2 id="tnAuthTitle"></h2>
       <p class="tn-auth-intro" id="tnAuthIntro"></p>
       <form id="tnAuthForm">
@@ -261,7 +261,7 @@ async function ensureOrganizerProfile(user) {
   if (!existing) {
     const { error } = await supabaseClient.from("organizers").insert({
       user_id: user.id,
-      organization_name: metadata.organization_name || metadata.full_name || "TripNest Organizer",
+      organization_name: metadata.organization_name || metadata.full_name || "TROYATRUNE Organizer",
       description: "",
       verification_status: "pending"
     });
@@ -377,7 +377,7 @@ if (organizerStart) organizerStart.addEventListener("click", event => {
 
 supabaseClient.auth.getSession().then(async ({ data, error }) => {
   if (error) {
-    console.error("TripNest session check failed:", error);
+    console.error("TROYATRUNE session check failed:", error);
     return;
   }
   const user = data.session ? data.session.user : null;
@@ -388,7 +388,7 @@ supabaseClient.auth.getSession().then(async ({ data, error }) => {
     try {
       if (await tripNestIsOrganizer(user)) window.location.replace("/organizer.html");
     } catch (roleError) {
-      console.error("TripNest account role check failed:", roleError);
+      console.error("TROYATRUNE account role check failed:", roleError);
     }
   }
 });
