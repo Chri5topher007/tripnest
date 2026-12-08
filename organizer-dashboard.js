@@ -177,11 +177,16 @@ async function odLoadEvents(){
     return '<article class="od-event"><div><h3>'+safeTitle+'</h3><p>'+safeLocation+' · '+date+'</p><span class="od-status">'+odEscape(ev.status||"draft")+(ev.booking_closed?" · Bookings closed":(ev.availability?.is_full?" · Fully Booked":""))+(ev.capacity!=null?" · Capacity: "+odEscape(ev.capacity):"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">Edit</button><button class="button secondary" data-toggle-booking="'+ev.id+'">'+(ev.booking_closed?"Reopen bookings":"Mark Fully Booked") +'</button>'+(ev.status==="published" ? '<button class="button secondary" data-toggle-visibility="'+ev.id+'">Hide</button>' : ev.status==="hidden" ? '<button class="button primary" data-toggle-visibility="'+ev.id+'">Show</button>' : '<button class="button primary" data-publish="'+ev.id+'">Publish</button>')+'<button class="button secondary" data-delete="'+ev.id+'">Delete</button></div></article>';
   }).join("");
   const pastRoot=$("odPastEvents");
-  if(pastRoot)pastRoot.innerHTML=pastEvents.length?pastEvents.map(ev=>'<article class="od-event"><div><h3>'+odEscape(ev.title||"Untitled event")+'</h3><p>'+odEscape(ev.location||"Location not set")+' · '+odFormatDate(ev.start_date)+' – '+odFormatDate(ev.end_date||ev.start_date)+'</p><span class="od-status">Past event · '+odEscape(ev.status||"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">View / Edit details</button></div></article>').join(""):'<div class="od-empty">No past trips or events yet.</div>';
+  if(pastRoot)pastRoot.innerHTML=pastEvents.length?pastEvents.map(ev=>'<article class="od-event od-past-event" data-past-event="'+ev.id+'"><div><h3>'+odEscape(ev.title||"Untitled event")+'</h3><p>'+odEscape(ev.location||"Location not set")+' · '+odFormatDate(ev.start_date)+' – '+odFormatDate(ev.end_date||ev.start_date)+'</p><span class="od-status">Past event · '+odEscape(ev.status||"")+'</span></div><div class="od-event-actions"><button class="button secondary" data-edit="'+ev.id+'">View / Edit details</button></div><div class="od-past-history" data-past-history="'+ev.id+'"><p class="od-empty">Loading booking history…</p></div></article>').join(""):'<div class="od-empty">No past trips or events yet.</div>';
   await odLoadBookings();
 }
 function odFormatDate(value){
   const day=odDateOnly(value);if(!day)return "Date not set";const parts=day.split("-").map(Number);const d=new Date(parts[0],parts[1]-1,parts[2]);return Number.isNaN(d.getTime())?"Date not set":d.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+}
+function odFormatDateTime(value){
+  if(!value)return "Not available";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"Not available":d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
 }
 async function odLoadBookings(){
   const root=$("odBookings");if(!root)return;
@@ -189,11 +194,25 @@ async function odLoadBookings(){
   const {data,error}=await odSupabase.from("bookings").select("id,event_id,booking_reference,attendee_count,booking_status,created_at,event:events!inner(id,title,location,start_date,end_date,organizer_id),tickets(id,attendee_name,attendee_age,attendee_mobile,attendee_alt_mobile,pickup_point,transport_mode,checked_in_at)").eq("event.organizer_id",odOrganizer.id).order("created_at",{ascending:false});
   if(error){root.innerHTML='<div class="od-empty">Could not load bookings: '+odEscape(error.message)+'</div>';return;}
   const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"",eventSelect=$("odBookingEvent");
-  const ownEventIds=new Set(odEvents.map(ev=>ev.id));
+  const today=new Date();today.setHours(0,0,0,0);
+  const isPastEvent=ev=>{const lastDay=odDateOnly(ev.end_date)||odDateOnly(ev.start_date);if(!lastDay)return false;const p=lastDay.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])<today;};
+  const currentEvents=odEvents.filter(ev=>!isPastEvent(ev));
+  const pastEvents=odEvents.filter(isPastEvent);
+  const ownEventIds=new Set(currentEvents.map(ev=>ev.id));
   const ownBookings=bookingRows.filter(b=>ownEventIds.has(b.event_id));
+  for(const ev of pastEvents){
+    const historyRoot=document.querySelector('[data-past-history="'+ev.id+'"]');
+    if(!historyRoot)continue;
+    const rows=bookingRows.filter(b=>b.event_id===ev.id);
+    if(!rows.length){historyRoot.innerHTML='<details class="od-past-booking-history"><summary>Booking &amp; check-in history</summary><p class="od-empty">No bookings were made for this event.</p></details>';continue;}
+    historyRoot.innerHTML='<details class="od-past-booking-history"><summary>Booking &amp; check-in history ('+rows.length+' booking(s))</summary>'+rows.map(b=>{
+      const ticketRows=(b.tickets||[]).map(t=>'<div class="od-booking-attendee '+(t.checked_in_at?'is-checked-in':'is-pending')+'"><strong>'+odEscape(t.attendee_name||"Attendee")+'</strong><span class="od-attendee-status '+(t.checked_in_at?'status-checked-in':'status-pending')+'">'+(t.checked_in_at?'✓ Checked In':'● Not checked in')+'</span>'+(t.attendee_age!=null?'<span>Age: '+odEscape(t.attendee_age)+'</span>':'')+(t.attendee_mobile?'<span>Mobile: <a href="tel:'+odEscape(t.attendee_mobile)+'">'+odEscape(t.attendee_mobile)+'</a></span>':'')+(t.attendee_alt_mobile?'<span>Alternative mobile: <a href="tel:'+odEscape(t.attendee_alt_mobile)+'">'+odEscape(t.attendee_alt_mobile)+'</a></span>':'')+(t.pickup_point?'<span>Pickup point: '+odEscape(t.pickup_point)+'</span>':'')+(t.transport_mode?'<span>Travel: '+odEscape(t.transport_mode)+'</span>':'')+'<span>'+(t.checked_in_at?'Checked in on: '+odEscape(odFormatDateTime(t.checked_in_at)):'Check-in time: Not checked in')+'</span></div>').join("");
+      return '<section class="od-past-booking"><strong>Booking reference: '+odEscape(b.booking_reference||"—")+'</strong><span>Booked on: '+odEscape(odFormatDateTime(b.created_at))+'</span><span>Booking status: '+odEscape(b.booking_status||"—")+'</span><span>Attendees: '+odEscape(b.attendee_count||0)+'</span>'+(ticketRows||'<p class="od-empty">Attendee details unavailable.</p>')+'</section>';
+    }).join("")+'</details>';
+  }
   const previousEvent=eventSelect?.value||"";
   if(eventSelect){
-    const options=['<option value="">All my trips &amp; events</option>'].concat(odEvents.slice().sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(ev=>'<option value="'+odEscape(ev.id)+'">'+odEscape(ev.title||"Untitled event")+' — '+odEscape(ev.location||"")+'</option>'));
+    const options=['<option value="">All my trips &amp; events</option>'].concat(currentEvents.slice().sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(ev=>'<option value="'+odEscape(ev.id)+'">'+odEscape(ev.title||"Untitled event")+' — '+odEscape(ev.location||"")+'</option>'));
     eventSelect.innerHTML=options.join("");
     if(odEvents.some(ev=>ev.id===previousEvent))eventSelect.value=previousEvent;
   }
@@ -206,7 +225,7 @@ async function odLoadBookings(){
   if($("odTotalGuests"))$("odTotalGuests").textContent=totalGuests;
   if($("odTotalCheckedIn"))$("odTotalCheckedIn").textContent=checkedInGuests;
   if($("odTotalPending"))$("odTotalPending").textContent=pendingGuests;
-  const visibleEvents=selectedEvent?odEvents.filter(ev=>ev.id===selectedEvent):odEvents;
+  const visibleEvents=selectedEvent?currentEvents.filter(ev=>ev.id===selectedEvent):currentEvents;
   const grouped=new Map();
   for(const ev of visibleEvents){
     const start=odDateOnly(ev.start_date),end=odDateOnly(ev.end_date)||start;
