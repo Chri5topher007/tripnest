@@ -283,7 +283,7 @@ async function odToggleVisibility(id){
   const {data,error}=await odSupabase.from("events").update({status:nextStatus}).eq("id",id).eq("organizer_id",odOrganizer.id).select("id");
   if(error)odMessage(error.message,true);
   else if(!data||data.length!==1)odMessage("The event visibility could not be changed. Please try again.",true);
-  else{odMessage(hiding?"Event hidden from the public. Existing bookings are محفوظ.":"Event is visible to the public again.");await odLoadEvents();}
+  else{odMessage(hiding?"Event hidden from the public. Existing bookings are preserved.":"Event is visible to the public again.");await odLoadEvents();}
 }
 async function odDelete(id){
   if(!confirm("Delete this event? This cannot be undone."))return;
