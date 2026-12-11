@@ -50,3 +50,11 @@
 .my-booking-group-past>.my-booking-group-title:before{content:"";width:9px;height:9px;border-radius:50%;background:#87948a;flex:0 0 9px}
 .my-booking-group-past .my-booking-card{border-color:#e1e7e1;box-shadow:none}
 @media(max-width:650px){.my-booking-group{padding:14px;border-radius:14px}.my-booking-group-title{font-size:17px}}
+
+/* Upcoming / Past booking tabs */
+.my-booking-tabs{display:flex;gap:10px;margin:22px 0 4px;padding:6px;background:#edf2ee;border-radius:13px;width:max-content;max-width:100%}
+.my-booking-tab{border:0;border-radius:9px;background:transparent;color:#53665b;padding:11px 22px;font:inherit;font-weight:800;cursor:pointer;min-width:112px}
+.my-booking-tab.is-active{background:#fff;color:var(--green);box-shadow:0 2px 9px #173d2a16}
+.my-booking-tab:focus-visible{outline:3px solid #7cae91;outline-offset:2px}
+.my-booking-group[hidden]{display:none!important}
+@media(max-width:420px){.my-booking-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.my-booking-tab{min-width:0;padding:10px 12px}}
