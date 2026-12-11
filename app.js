@@ -358,21 +358,26 @@ async function refreshAuthButton(user) {
     link.href = "#signin";
   }
 }
-const loginLink = document.getElementById("loginLink");
-if (loginLink) loginLink.addEventListener("click", async event => {
-  event.preventDefault();
-  if (loginLink.dataset.loggedIn === "true") {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) alert(error.message);
-    else await refreshAuthButton(null);
-  } else {
-    openAuth("signin");
+// Use delegated clicks so authentication entry points remain responsive
+// even if homepage sections are re-rendered by the browser/PWA cache.
+document.addEventListener("click", async event => {
+  const loginLink = event.target.closest("#loginLink");
+  if (loginLink) {
+    event.preventDefault();
+    if (loginLink.dataset.loggedIn === "true") {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) alert(error.message);
+      else await refreshAuthButton(null);
+    } else {
+      openAuth("signin");
+    }
+    return;
   }
-});
-const organizerStart = document.getElementById("organizerStart");
-if (organizerStart) organizerStart.addEventListener("click", event => {
-  event.preventDefault();
-  openAuth("signup", "organizer");
+  const organizerStart = event.target.closest("#organizerStart");
+  if (organizerStart) {
+    event.preventDefault();
+    openAuth("signup", "organizer");
+  }
 });
 
 supabaseClient.auth.getSession().then(async ({ data, error }) => {
