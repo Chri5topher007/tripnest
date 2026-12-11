@@ -41,8 +41,13 @@
         <div id="odEvents" class="od-events"></div>
         <details class="od-past-events" id="odPastEventsPanel"><summary>Past Events / Trips <span>View old events and their booking history</span></summary><div id="odPastEvents" class="od-events"><div class="od-empty">Loading past events…</div></div></details>
         <section class="od-bookings-section">
-          <div class="od-list-heading"><div><h2>Bookings &amp; Attendees</h2><p class="od-help">Choose a date, then open a trip to see its guest list.</p></div><button class="button secondary" id="odBookingsRefresh" type="button">Refresh bookings</button></div>
-          <div class="od-booking-filter"><label for="odBookingDate">Filter attendee list by trip date</label><input id="odBookingDate" type="date"><button class="button secondary" id="odBookingDateClear" type="button">Show all dates</button></div>
+          <div class="od-list-heading"><div><h2>Bookings &amp; Attendees</h2><p class="od-help">Search by trip date, attendee name, or both. Open a trip to see matching guests.</p></div><button class="button secondary" id="odBookingsRefresh" type="button">Refresh bookings</button></div>
+          <div class="od-booking-filter od-booking-search">
+            <label for="odBookingDate">Trip date</label><input id="odBookingDate" type="date" aria-label="Filter by exact trip date">
+            <label for="odBookingName">Attendee name</label><input id="odBookingName" type="search" placeholder="Enter attendee name" autocomplete="off">
+            <button class="button primary" id="odBookingSearch" type="button">Search</button>
+            <button class="button secondary" id="odBookingDateClear" type="button">Clear filters</button>
+          </div>
           <div id="odBookings" class="od-bookings-list"><div class="od-empty">Loading bookings…</div></div>
         </section>
       </section>
@@ -92,7 +97,7 @@
   <script src="/supabase-client.js?v=1"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="/organizer-dashboard.js?v=25"></script>
+  <script src="/organizer-dashboard.js?v=26"></script>
   <script src="/notifications.js?v=5"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/service-worker.js?v=13").catch(console.error);}</script></body>
 </html>
