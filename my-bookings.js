@@ -48,13 +48,16 @@ async function loadMyBookings(){
   if(error)throw error;if(!data||!data.length){status.textContent=bookingText[bookingsLang].empty;return;}
   status.hidden=true;const qrReady=await ensureQrLibrary();const t=bookingText[bookingsLang];
   const groups=[
-   {items:data.filter(b=>!isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"നിലവിലുള്ള / വരാനിരിക്കുന്ന ബുക്കിംഗുകൾ":"Upcoming / Active Bookings",className:"active"},
-   {items:data.filter(b=>isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"കഴിഞ്ഞ / പൂർത്തിയായ ബുക്കിംഗുകൾ":"Past / Completed Bookings",className:"past"}
+   {items:data.filter(b=>!isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"Upcoming":"Upcoming",className:"active"},
+   {items:data.filter(b=>isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"Past":"Past",className:"past"}
   ];
-  groups.forEach(group=>{
-   if(!group.items.length)return;
-   const section=document.createElement("section");section.className="my-booking-group my-booking-group-"+group.className;
-   addText(section,"h2","my-booking-group-title",group.title);
+  const available=groups.filter(group=>group.items.length);
+  const tabs=document.createElement("div");tabs.className="my-booking-tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",bookingsLang==="ml"?"ബുക്കിംഗ് വിഭാഗങ്ങൾ":"Booking categories");
+  const panels=[];
+  available.forEach((group,index)=>{
+   const panel=document.createElement("section");panel.className="my-booking-group my-booking-group-"+group.className;panel.id="my-booking-panel-"+group.className;panel.setAttribute("role","tabpanel");
+   const groupTitle=group.className==="active"?(bookingsLang==="ml"?"വരാനിരിക്കുന്ന ബുക്കിംഗുകൾ":"Upcoming Bookings"):(bookingsLang==="ml"?"കഴിഞ്ഞ ബുക്കിംഗുകൾ":"Past Bookings");
+   addText(panel,"h2","my-booking-group-title",groupTitle);
    const groupList=document.createElement("div");groupList.className="my-bookings-list";
    group.items.forEach(booking=>{
     const card=document.createElement("article");card.className="my-booking-card";
@@ -72,8 +75,17 @@ async function loadMyBookings(){
     else addText(tickets,"p","no-ticket-details",t.noTickets);
     card.appendChild(tickets);groupList.appendChild(card);
    });
-   section.appendChild(groupList);list.appendChild(section);
+   panel.appendChild(groupList);panels.push({group,panel});
+   const tab=document.createElement("button");tab.type="button";tab.className="my-booking-tab";tab.textContent=group.className==="active"?(bookingsLang==="ml"?"Upcoming":"Upcoming"):(bookingsLang==="ml"?"Past":"Past");
+   tab.setAttribute("role","tab");tab.setAttribute("aria-controls",panel.id);
+   tab.addEventListener("click",()=>activateBookingTab(group.className));
+   tabs.appendChild(tab);group.tab=tab;
   });
+  function activateBookingTab(which){
+   panels.forEach(({group,panel})=>{const selected=group.className===which;panel.hidden=!selected;group.tab.classList.toggle("is-active",selected);group.tab.setAttribute("aria-selected",selected?"true":"false");group.tab.tabIndex=selected?0:-1;});
+  }
+  list.appendChild(tabs);panels.forEach(({panel})=>list.appendChild(panel));
+  activateBookingTab(panels.some(item=>item.group.className==="active")?"active":"past");
  }catch(error){status.hidden=false;status.textContent=bookingText[bookingsLang].error+(error.message||"Unknown error");}
  finally{button.disabled=false;}
 }loadMyBookings();
