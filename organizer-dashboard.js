@@ -193,7 +193,7 @@ async function odLoadBookings(){
   root.innerHTML='<div class="od-empty">Loading bookings…</div>';
   const {data,error}=await odSupabase.from("bookings").select("id,event_id,booking_reference,attendee_count,booking_status,created_at,event:events!inner(id,title,location,start_date,end_date,organizer_id),tickets(id,attendee_name,attendee_age,attendee_mobile,attendee_alt_mobile,pickup_point,transport_mode,checked_in_at)").eq("event.organizer_id",odOrganizer.id).order("created_at",{ascending:false});
   if(error){root.innerHTML='<div class="od-empty">Could not load bookings: '+odEscape(error.message)+'</div>';return;}
-  const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"",eventSelect=$("odBookingEvent");
+  const bookingRows=data||[],selectedDate=$("odBookingDate")?.value||"",selectedName=($("odBookingName")?.value||"").trim().toLocaleLowerCase(),eventSelect=$("odBookingEvent");
   const today=new Date();today.setHours(0,0,0,0);
   const isPastEvent=ev=>{const lastDay=odDateOnly(ev.end_date)||odDateOnly(ev.start_date);if(!lastDay)return false;const p=lastDay.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])<today;};
   const currentEvents=odEvents.filter(ev=>!isPastEvent(ev));
@@ -220,8 +220,16 @@ async function odLoadBookings(){
     if(odEvents.some(ev=>ev.id===previousEvent))eventSelect.value=previousEvent;
   }
   const selectedEvent=eventSelect?.value||"";
-  const summaryBookings=selectedEvent?ownBookings.filter(b=>b.event_id===selectedEvent):ownBookings;
-  const totalGuests=summaryBookings.reduce((sum,b)=>sum+(b.tickets?.length||Number(b.attendee_count)||0),0);
+  const summaryBase=ownBookings.filter(b=>{
+    if(selectedEvent&&b.event_id!==selectedEvent)return false;
+    if(selectedDate){
+      const start=odDateOnly(b.event?.start_date),end=odDateOnly(b.event?.end_date)||start;
+      if(!start||selectedDate<start||selectedDate>end)return false;
+    }
+    return true;
+  });
+  const summaryBookings=selectedName?summaryBase.map(b=>({...b,tickets:(b.tickets||[]).filter(t=>String(t.attendee_name||"").toLocaleLowerCase().includes(selectedName))})).filter(b=>b.tickets.length>0):summaryBase;
+  const totalGuests=summaryBookings.reduce((sum,b)=>sum+(selectedName?(b.tickets?.length||0):(b.tickets?.length||Number(b.attendee_count)||0)),0);
   const checkedInGuests=summaryBookings.reduce((sum,b)=>sum+(b.tickets||[]).filter(t=>!!t.checked_in_at).length,0);
   const pendingGuests=Math.max(0,totalGuests-checkedInGuests);
   if($("odTotalBookings"))$("odTotalBookings").textContent=summaryBookings.length;
@@ -233,15 +241,17 @@ async function odLoadBookings(){
   for(const ev of visibleEvents){
     const start=odDateOnly(ev.start_date),end=odDateOnly(ev.end_date)||start;
     if(selectedDate&&(selectedDate<start||selectedDate>end))continue;
-    const rows=bookingRows.filter(b=>b.event_id===ev.id);
+    const allRows=bookingRows.filter(b=>b.event_id===ev.id);
+    const rows=selectedName?allRows.map(b=>({...b,tickets:(b.tickets||[]).filter(t=>String(t.attendee_name||"").toLocaleLowerCase().includes(selectedName))})).filter(b=>b.tickets.length>0):allRows;
+    if(selectedName&&!rows.length)continue;
     grouped.set(ev.id,{event:ev,bookings:rows});
   }
   if(!grouped.size){
-    root.innerHTML='<div class="od-empty">'+(selectedEvent?"No bookings or events found for this selection.":selectedDate?"No trips or events found for "+odEscape(odFormatDate(selectedDate))+".":"No trips or events found.")+'</div>';return;
+    root.innerHTML='<div class="od-empty">'+(selectedName?"No attendees found matching “"+odEscape($("odBookingName")?.value.trim()||"")+"”"+(selectedDate?" on "+odEscape(odFormatDate(selectedDate)):"")+".":selectedEvent?"No bookings or events found for this selection.":selectedDate?"No trips or events found for "+odEscape(odFormatDate(selectedDate))+".":"No trips or events found.")+'</div>';return;
   }
   const dateGroups=new Map();
   for(const item of grouped.values()){
-    const date=odDateOnly(item.event.start_date)||"No date";
+    const date=selectedDate||odDateOnly(item.event.start_date)||"No date";
     if(!dateGroups.has(date))dateGroups.set(date,[]);
     dateGroups.get(date).push(item);
   }
