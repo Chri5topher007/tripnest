@@ -228,3 +228,11 @@
   .od-past-stats strong{font-size:21px}
   .od-past-dates{align-items:flex-start;flex-direction:column}
 }
+
+/* Organizer booking search controls */
+.od-booking-search{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.od-booking-search label{white-space:nowrap}
+.od-booking-search input[type="date"],.od-booking-search input[type="search"]{min-height:42px;min-width:190px;max-width:260px;padding:9px 11px;border:1px solid #d5e0d8;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+.od-booking-search input[type="search"]{flex:1}
+.od-booking-search button{min-height:42px}
+@media(max-width:650px){.od-booking-search{align-items:stretch;gap:8px}.od-booking-search label{width:100%;margin-top:3px}.od-booking-search input[type="date"],.od-booking-search input[type="search"]{width:100%;max-width:none;min-width:0}.od-booking-search button{flex:1}}
