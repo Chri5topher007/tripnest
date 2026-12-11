@@ -48,8 +48,8 @@ async function loadMyBookings(){
   if(error)throw error;if(!data||!data.length){status.textContent=bookingText[bookingsLang].empty;return;}
   status.hidden=true;const qrReady=await ensureQrLibrary();const t=bookingText[bookingsLang];
   const groups=[
-   {items:data.filter(b=>!isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"Upcoming":"Upcoming",className:"active"},
-   {items:data.filter(b=>isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"Past":"Past",className:"past"}
+   {items:data.filter(b=>!isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"വരാനിരിക്കുന്നത്":"Upcoming",className:"active"},
+   {items:data.filter(b=>isPastBookingEvent(b.event)),title:bookingsLang==="ml"?"കഴിഞ്ഞത്":"Past",className:"past"}
   ];
   const available=groups.filter(group=>group.items.length);
   const tabs=document.createElement("div");tabs.className="my-booking-tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",bookingsLang==="ml"?"ബുക്കിംഗ് വിഭാഗങ്ങൾ":"Booking categories");
