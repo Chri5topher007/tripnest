@@ -4,6 +4,34 @@ const SUPABASE_URL = "https://cedjtawsmihozjkllurj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Z_pfAXiKEsiysMcSFrWLSA_7P9oT-Xj";
 const supabaseClient = window.tripNestSupabase;
 
+// Register authentication entry points before the rest of the page initializes.
+// Function declarations below are available when a user clicks after page load.
+document.addEventListener("click", async event => {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!target) return;
+  const loginLink = target.closest("#loginLink");
+  if (loginLink) {
+    event.preventDefault();
+    if (loginLink.dataset.loggedIn === "true") {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) alert(error.message);
+        else await refreshAuthButton(null);
+      } catch (error) {
+        alert(error?.message || "Could not sign out. Please try again.");
+      }
+    } else {
+      openAuth("signin");
+    }
+    return;
+  }
+  const organizerStart = target.closest("#organizerStart");
+  if (organizerStart) {
+    event.preventDefault();
+    openAuth("signup", "organizer");
+  }
+}, true);
+
 let currentLang = "en";
 const langToggle = document.getElementById("langToggle");
 
@@ -358,27 +386,7 @@ async function refreshAuthButton(user) {
     link.href = "#signin";
   }
 }
-// Use delegated clicks so authentication entry points remain responsive
-// even if homepage sections are re-rendered by the browser/PWA cache.
-document.addEventListener("click", async event => {
-  const loginLink = event.target.closest("#loginLink");
-  if (loginLink) {
-    event.preventDefault();
-    if (loginLink.dataset.loggedIn === "true") {
-      const { error } = await supabaseClient.auth.signOut();
-      if (error) alert(error.message);
-      else await refreshAuthButton(null);
-    } else {
-      openAuth("signin");
-    }
-    return;
-  }
-  const organizerStart = event.target.closest("#organizerStart");
-  if (organizerStart) {
-    event.preventDefault();
-    openAuth("signup", "organizer");
-  }
-});
+
 
 supabaseClient.auth.getSession().then(async ({ data, error }) => {
   if (error) {
