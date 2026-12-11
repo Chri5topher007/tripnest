@@ -41,3 +41,12 @@
 .my-booking-group-title{font-size:20px;color:var(--green);margin:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .my-booking-group-past .my-booking-card{background:#fbfcfa}
 .past-booking-label{display:inline-flex;align-self:flex-start;margin-top:12px;padding:6px 10px;border-radius:20px;background:#edf2ee;color:#52675a;font-size:11px;font-weight:800;letter-spacing:.03em}
+
+/* Clear separation between upcoming and completed booking history */
+.my-booking-group{padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.my-booking-group-title{display:flex;align-items:center;gap:10px;font-size:19px;padding:0 0 14px;margin:0 0 16px}
+.my-booking-group-active>.my-booking-group-title:before{content:"";width:9px;height:9px;border-radius:50%;background:#27945e;flex:0 0 9px}
+.my-booking-group-past{background:#f7f8f6;border-color:#e2e8e2}
+.my-booking-group-past>.my-booking-group-title:before{content:"";width:9px;height:9px;border-radius:50%;background:#87948a;flex:0 0 9px}
+.my-booking-group-past .my-booking-card{border-color:#e1e7e1;box-shadow:none}
+@media(max-width:650px){.my-booking-group{padding:14px;border-radius:14px}.my-booking-group-title{font-size:17px}}
